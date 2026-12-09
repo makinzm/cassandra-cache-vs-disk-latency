@@ -49,16 +49,20 @@ the "disk-bound" run.
 
 ### Option B: Fixed dataset size, tune Cassandra's internal row/key cache settings
 
-Keep the dataset size constant and instead change Cassandra's `row_cache_size_in_mb` /
-`key_cache_size_in_mb` (and similar) settings between runs to simulate "more" or "less"
-effective cache.
+Keep the dataset size constant and instead change Cassandra's `row_cache_size` /
+`key_cache_size` (and similar) settings between runs to simulate "more" or "less" effective
+cache.
 
 - Isolates the variable under test: no — this tests Cassandra's internal cache subsystem
   specifically, not the memory-vs-disk question as originally framed ("by the amount of
-  data"). Cassandra's row cache is disabled by default and is not the primary mechanism by
-  which Cassandra benefits from having enough memory; the OS page cache over SSTable files
-  is. Changing these settings would measure something narrower and more Cassandra-specific
-  than intended.
+  data"). Per Cassandra's own default configuration file, `row_cache_size` defaults to
+  `0MiB` ("Default value is 0, to disable row caching") and the comment next to it warns
+  operators not to size it so large that it starves "OS block level cache" of headroom —
+  i.e. Cassandra's own defaults are built around leaving most memory to the OS page cache
+  rather than its own row cache
+  (https://github.com/apache/cassandra/blob/trunk/conf/cassandra.yaml). Changing row/key
+  cache settings would therefore measure something Cassandra itself treats as a secondary,
+  off-by-default knob, not the primary memory-vs-disk effect this benchmark is after.
 - Verifiable after the fact: partially — cache hit/miss counters exist via `nodetool
   cfstats`, but the connection to "does the whole dataset fit in memory" is indirect.
 - Reproducible/simple locally: yes.
