@@ -1,0 +1,44 @@
+//! Combined write + random-key read workload used to compare Cassandra latency when the
+//! loaded dataset fits in memory versus when it is much larger than the available memory.
+//!
+//! Adapted from latte's own example workloads (`workloads/basic/write-blob.rn` and
+//! `workloads/basic/read.rn` in https://github.com/pkolaczk/latte).
+//!
+//! Parameters (override with `-P name=value`):
+//! - `rows`: number of rows to load (default 100000).
+//! - `blob_size`: size in bytes of each row's payload (default 1024).
+//!
+//! The total raw dataset size is approximately `rows * blob_size` bytes.
+
+const ROW_COUNT = latte::param!("rows", 100000);
+const BLOB_SIZE = latte::param!("blob_size", 1024);
+
+const KEYSPACE = "bench";
+const TABLE = "payload";
+const INSERT = "insert";
+const READ = "read";
+
+pub async fn schema(ctx) {
+    ctx.execute(`CREATE KEYSPACE IF NOT EXISTS ${KEYSPACE} \
+                    WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 }`).await?;
+    ctx.execute(`DROP TABLE IF EXISTS ${KEYSPACE}.${TABLE}`).await?;
+    ctx.execute(`CREATE TABLE ${KEYSPACE}.${TABLE}(id bigint PRIMARY KEY, data BLOB)`).await?;
+}
+
+pub async fn erase(ctx) {
+    ctx.execute(`TRUNCATE TABLE ${KEYSPACE}.${TABLE}`).await
+}
+
+pub async fn prepare(ctx) {
+    ctx.load_cycle_count = ROW_COUNT;
+    ctx.prepare(INSERT, `INSERT INTO ${KEYSPACE}.${TABLE}(id, data) VALUES (:id, :data)`).await?;
+    ctx.prepare(READ, `SELECT * FROM ${KEYSPACE}.${TABLE} WHERE id = :id`).await?;
+}
+
+pub async fn load(ctx, i) {
+    ctx.execute_prepared(INSERT, [i, latte::blob(i, BLOB_SIZE)]).await?
+}
+
+pub async fn run(ctx, i) {
+    ctx.execute_prepared(READ, [latte::hash(i) % ROW_COUNT]).await?
+}
