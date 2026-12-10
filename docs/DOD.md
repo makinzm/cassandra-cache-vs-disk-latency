@@ -7,11 +7,14 @@ considered done until every item below is satisfied.
 
 1. **Single-variable comparison.** The two benchmark scenarios (`resident`, `disk-bound`)
    differ only in total loaded dataset size. Every other variable is identical between them
-   and is listed explicitly in the report: container memory limit (`mem_limit`), Cassandra
-   JVM heap size, Cassandra version and configuration, the workload script and query shape,
-   client concurrency/connection count, run duration, and compaction state (both scenarios
-   force a major compaction to settle after loading and before the measured run starts, so
-   neither measurement is contaminated by transient post-bulk-load compaction overhead).
+   and is listed explicitly in the report:
+   - Container memory limit (`mem_limit`) and Cassandra JVM heap size.
+   - Cassandra version and configuration.
+   - The workload script and query shape.
+   - Client concurrency/connection count and run duration.
+   - Compaction state: both scenarios force a major compaction to settle after loading and
+     before the measured run starts, so neither measurement is contaminated by transient
+     post-bulk-load compaction overhead.
 
 2. **Dataset-size-vs-memory ratio is a measured number, not an assertion.** For each
    scenario, the report states the configured container `mem_limit`, the actually measured
