@@ -1,10 +1,10 @@
 services:
   cassandra:
     image: cassandra:5.0.9-bookworm
-    mem_limit: 1g
+    mem_limit: 2g
     environment:
-      MAX_HEAP_SIZE: 512M
-      HEAP_NEWSIZE: 128M
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 192M
       CASSANDRA_CLUSTER_NAME: bench
     ports:
       - "9042:9042"
