@@ -32,6 +32,16 @@ echo "== [$SCENARIO] loading $ROWS rows x ${BLOB_SIZE} bytes =="
 docker compose run --rm latte load /workloads/latency.rn cassandra \
   -P rows="$ROWS" -P blob_size="$BLOB_SIZE"
 
+# A bulk load creates many small SSTables; Cassandra keeps compacting them in
+# the background afterward. If the measured run starts before that settles,
+# it captures a transient "compaction is competing for disk I/O" state for a
+# while and then a sudden jump to post-compaction steady-state performance
+# partway through the run, rather than one consistent steady state. Force
+# and wait for a major compaction here so both scenarios are measured from
+# the same kind of settled state.
+echo "== [$SCENARIO] waiting for compaction to settle before measuring =="
+docker compose exec -T cassandra nodetool compact bench payload
+
 echo "== [$SCENARIO] measuring actual on-disk dataset size =="
 docker compose exec -T cassandra du -sh /var/lib/cassandra/data \
   | tee "reports/raw/${SCENARIO}.disk-usage.txt"

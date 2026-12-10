@@ -104,3 +104,10 @@ variable between the "resident" and "disk-bound" scenarios.
   configuration recommendation.
 - Between scenario runs, the Cassandra data volume is deleted and recreated from scratch so
   no cached state leaks from one scenario into the other.
+- A bulk load leaves many small SSTables that Cassandra keeps compacting in the background
+  afterward; a measured run started too soon after loading can land partly during that
+  background compaction and partly after it settles, mixing two different operating
+  conditions into one measurement window instead of reflecting a single steady state.
+  `scripts/run_benchmark.sh` forces and waits for a major compaction (`nodetool compact`)
+  after loading and before the warm-up/measured run, for both scenarios, so the comparison
+  reflects settled steady-state read performance.
