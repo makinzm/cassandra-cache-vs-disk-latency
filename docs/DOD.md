@@ -10,8 +10,10 @@ considered done until every item below is satisfied.
    and is listed explicitly in the report:
    - Container memory limit (`mem_limit`) and Cassandra JVM heap size.
    - Cassandra version and configuration.
-   - The workload script and query shape.
-   - Client concurrency/connection count and run duration.
+   - The workload script and query shape, including `blob_size` (the payload size per
+     row) -- only `rows` (total row count) varies between scenarios, never `blob_size`,
+     since changing both at once would confound "more data" with "a different query".
+   - Client concurrency/connection count/thread count and run duration.
    - Compaction state: both scenarios force a major compaction to settle after loading and
      before the measured run starts, so neither measurement is contaminated by transient
      post-bulk-load compaction overhead.
@@ -34,9 +36,13 @@ considered done until every item below is satisfied.
 
 5. **Explicit scope and limitations.** The report states plainly what it does *not* show:
    single Cassandra node only (no replication or consistency-level effects), latency is
-   measured over loopback/local Docker networking (not a real network), and the OS page
-   cache that backs the "resident" scenario is a host-wide resource shared with every other
-   process on the machine running the benchmark, not a Cassandra-internal setting.
+   measured over loopback/local Docker networking (not a real network), the OS page cache
+   that backs the "resident" scenario is a host-wide resource shared with every other
+   process on the machine running the benchmark (not a Cassandra-internal setting), and
+   both runs use a fixed client concurrency with no `-r` rate limit (a closed-loop,
+   concurrency-bound measurement), so the reported latency includes time spent waiting for
+   a concurrency slot and is not a measurement of a single isolated request's latency under
+   no contention.
 
 6. **Raw data is committed and auditable.** The raw JSON report that `latte` produces for
    each scenario is committed under `reports/raw/`, so every number that appears in the

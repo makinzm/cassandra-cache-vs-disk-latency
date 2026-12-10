@@ -34,16 +34,18 @@ other, while keeping the comparison attributable to that one difference.
 
 Keep one `docker-compose.yml` Cassandra service with a fixed, deliberately small container
 memory limit (`mem_limit`) and a fixed JVM heap size, identical across both runs. Change
-only the amount of data loaded before each run (`rows x blob_size` in the workload): a
-small total well under the memory limit for the "resident" run, and a much larger total for
-the "disk-bound" run.
+only the number of rows loaded before each run (total dataset size = `rows x blob_size`,
+with `blob_size` held identical across both runs so only `rows` — and therefore only total
+size — differs): a small row count well under the memory limit for the "resident" run, and
+a much larger row count for the "disk-bound" run.
 
 - Isolates the variable under test: yes — memory budget, CPU limits, Cassandra config, and
-  workload shape are all held constant; only data volume changes.
+  workload shape (including `blob_size`, the per-row payload size) are all held constant;
+  only `rows`, and therefore total data volume, changes.
 - Verifiable after the fact: yes — the report can state the configured `mem_limit` and the
   measured on-disk dataset size side by side.
-- Reproducible/simple locally: yes — just two `docker compose run` invocations with
-  different `rows`/`blob_size` parameters against the same compose file.
+- Reproducible/simple locally: yes — just two `docker compose run` invocations with a
+  different `rows` parameter (same `blob_size`) against the same compose file.
 - Representative of real conditions: yes — this is exactly how a Cassandra cluster's read
   path degrades in practice as data grows faster than RAM.
 
@@ -93,8 +95,9 @@ variable between the "resident" and "disk-bound" scenarios.
 ## Consequences
 
 - The compose file and Cassandra configuration are shared and simple: one service
-  definition, no per-scenario service duplication. Only the `rows`/`blob_size` parameters
-  passed to the `latte` workload change between scenario runs.
+  definition, no per-scenario service duplication. Only the `rows` parameter passed to the
+  `latte` workload changes between scenario runs; `blob_size` and the client concurrency
+  flags (`-c`/`-t`/`-p`) stay fixed and identical for both.
 - The report must measure and state the actual on-disk dataset size for each scenario (not
   just assert it), since the whole argument rests on that number being clearly below or
   above the configured memory limit. This is captured as DoD item 2 in `docs/DOD.md`.
@@ -111,3 +114,9 @@ variable between the "resident" and "disk-bound" scenarios.
   `scripts/run_benchmark.sh` forces and waits for a major compaction (`nodetool compact`)
   after loading and before the warm-up/measured run, for both scenarios, so the comparison
   reflects settled steady-state read performance.
+- Both runs use a fixed client concurrency with no `-r` rate limit, so latte issues
+  requests as fast as it can while keeping that many in flight (closed-loop). The reported
+  latency therefore includes time spent waiting for a concurrency slot, not just a single
+  request's own service time in isolation. That is still a fair relative comparison, since
+  both scenarios use the identical concurrency, but it means the report must not describe
+  these numbers as "unloaded" or "uncontended" per-request latency (DoD item 5).

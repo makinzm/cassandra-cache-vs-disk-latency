@@ -2,7 +2,7 @@
 
 Repo: https://github.com/makinzm/cassandra-cache-vs-disk-latency
 Branch: `feat/cassandra-memory-vs-disk-benchmark`
-Plan file (approved): `/Users/hope/.claude/plans/merry-toasting-hamming-of-4f6450ce-c03c-4321-b816-da8b589012d9.md`
+Plan file (approved): local Claude Code plan file for this session (not part of this repo).
 
 ## Requirements
 
@@ -24,20 +24,23 @@ Plan file (approved): `/Users/hope/.claude/plans/merry-toasting-hamming-of-4f645
 
 - [x] git init, initial scaffold commit, GitHub repo created (public), `main` pushed as
       default branch, feature branch created and pushed.
-- [ ] Write `docs/DOD.md`.
-- [ ] Write `docs/adr/0001-memory-vs-disk-scenario-construction.md`.
-- [ ] Write `workloads/latency.rn` (latte workload: schema/load/run, `rows`/`blob_size`
+- [x] Write `docs/DOD.md`.
+- [x] Write `docs/adr/0001-memory-vs-disk-scenario-construction.md`.
+- [x] Write `workloads/latency.rn` (latte workload: schema/load/run, `rows`/`blob_size`
       params).
-- [ ] Write `docker/latte.Dockerfile` and `docker-compose.yml`.
-- [ ] Delegate `report-gen` crate (TDD) to the `developer` subagent.
-- [ ] Review `report-gen` diff.
-- [ ] Write `scripts/run_benchmark.sh`.
-- [ ] Actually run both scenarios locally; capture real latte JSON under `reports/raw/`.
-- [ ] Generate `reports/latency-report.md` with `report-gen` from the real JSON.
-- [ ] Write final `README.md`.
-- [ ] `cargo test` / `cargo clippy --tests -- -D warnings` / `cargo fmt --check` clean.
-- [ ] `da-reviewer` subagent review loop (max 3 rounds).
-- [ ] Run all `dod-*` review agents against the written `.md` artifacts.
-- [ ] `.github/workflows/ci.yml` (cargo test/clippy/fmt + `docker compose config`).
+- [x] Write `docker/latte.Dockerfile` and `docker-compose.yml`.
+- [x] Delegate `report-gen` crate (TDD) to the `developer` subagent.
+- [x] Review `report-gen` diff.
+- [x] Write `scripts/run_benchmark.sh`.
+- [x] Actually run both scenarios locally; capture real latte JSON under `reports/raw/`.
+- [x] Generate `reports/latency-report.md` with `report-gen` from the real JSON.
+- [x] Write final `README.md`.
+- [x] `cargo test` / `cargo clippy --all-targets -- -D warnings` / `cargo fmt --check` clean.
+- [x] `da-reviewer` subagent review loop (round 1: 3 high findings, fixes in progress).
+- [x] Run all `dod-*` review agents against the written `.md` artifacts.
+- [x] `.github/workflows/ci.yml` (cargo test/clippy/fmt + `docker compose config`).
+- [ ] Apply DA round-1 fixes (blob_size held constant, report-gen concurrency/heap
+      reporting, reproduction command, percentile matching by name, mem-limit=0
+      validation); re-run both scenarios; DA round 2.
 - [ ] Push branch, open PR to `main`, watch CI green.
 - [ ] Report back to the user.
