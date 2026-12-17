@@ -1,0 +1,45 @@
+{
+  "conf": {
+    "run_duration": { "Time": { "secs": 10, "nanos": 0 } },
+    "warmup_duration": { "Time": { "secs": 2, "nanos": 0 } },
+    "tags": ["scenario=disk-bound"],
+    "params": [["rows", "1500000"], ["blob_size", "2048"]],
+    "workload": "/workloads/latency.rn",
+    "cass_version": "5.0.9",
+    "cluster_name": "bench",
+    "threads": 1,
+    "concurrency": 128,
+    "connection": { "addresses": ["cassandra"], "count": 1, "consistency": "LocalOne" }
+  },
+  "percentiles": [0.0, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 75.0, 90.0, 95.0, 98.0, 99.0, 99.9, 99.99, 100.0],
+  "result": {
+    "elapsed_time_s": 10.004,
+    "cpu_time_s": 1.8,
+    "cpu_util": 9.2,
+    "request_count": 58210,
+    "error_count": 0,
+    "errors_ratio": 0.0,
+    "row_count": 58210,
+    "cycle_latency": {
+      "mean": { "n": 106, "value": 15.62, "std_err": 1.9 },
+      "percentiles": [
+        { "n": 100, "value": 1.9, "std_err": 0.2 },
+        { "n": 100, "value": 2.4, "std_err": 0.2 },
+        { "n": 100, "value": 2.8, "std_err": 0.2 },
+        { "n": 100, "value": 3.6, "std_err": 0.3 },
+        { "n": 100, "value": 4.5, "std_err": 0.3 },
+        { "n": 100, "value": 7.1, "std_err": 0.4 },
+        { "n": 100, "value": 12.3, "std_err": 0.6 },
+        { "n": 100, "value": 19.8, "std_err": 1.1 },
+        { "n": 100, "value": 29.4, "std_err": 2.0 },
+        { "n": 100, "value": 35.1, "std_err": 2.6 },
+        { "n": 100, "value": 44.2, "std_err": 4.1 },
+        { "n": 100, "value": 51.6, "std_err": 5.3 },
+        { "n": 100, "value": 88.9, "std_err": 9.8 },
+        { "n": 100, "value": 112.4, "std_err": 9.8 },
+        { "n": 100, "value": 201.7, "std_err": 9.8 }
+      ],
+      "histogram": "HISTFAAAG2l4nDV6D0grz7dfZnb2j5u9m73"
+    }
+  }
+}

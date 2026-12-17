@@ -1,0 +1,1 @@
+2.9G	/var/lib/cassandra/data

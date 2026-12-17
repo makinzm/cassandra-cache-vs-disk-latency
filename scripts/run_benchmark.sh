@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Runs one benchmark scenario end-to-end against a fresh, isolated Cassandra container:
+# tear down any previous environment -> fresh volume -> schema -> load -> measure on-disk
+# size -> run the latency-measured workload -> tear down.
+#
+# Usage: run_benchmark.sh <scenario-name> <rows> <blob_size> [duration] [warmup]
+#
+# `blob_size` must be the same for both scenario invocations you run, so that total
+# dataset size is the only thing that differs between scenarios (vary `rows` instead).
+set -euo pipefail
+
+SCENARIO="${1:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
+ROWS="${2:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
+BLOB_SIZE="${3:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
+DURATION="${4:-30s}"
+WARMUP="${5:-10s}"
+
+if ! [[ "$ROWS" =~ ^[0-9]+$ ]]; then
+    echo "error: rows must be a positive integer, got: $ROWS" >&2
+    exit 1
+fi
+if ! [[ "$BLOB_SIZE" =~ ^[0-9]+$ ]]; then
+    echo "error: blob_size must be a positive integer, got: $BLOB_SIZE" >&2
+    exit 1
+fi
+
+# Client concurrency: fixed and identical for every scenario invocation (passed
+# explicitly rather than left as latte's undocumented defaults, so it's an
+# auditable part of what's held constant between scenarios, per docs/DOD.md
+# item 1). This is a closed-loop/concurrency-bound measurement (no `-r` rate
+# limit is set, so latte issues requests as fast as it can while keeping this
+# many in flight) -- see docs/DOD.md item 5 for what that does and doesn't tell
+# you about per-request latency in isolation.
+CONNECTIONS=1
+THREADS=1
+CONCURRENCY=128
+
+cd "$(dirname "$0")/.."
+mkdir -p reports/raw
+
+echo "== [$SCENARIO] tearing down any previous environment and volume =="
+docker compose down -v
+
+echo "== [$SCENARIO] starting Cassandra with a fresh volume =="
+docker compose up -d cassandra
+
+echo "== [$SCENARIO] building the latte image =="
+docker compose build latte
+
+echo "== [$SCENARIO] creating schema =="
+docker compose run --rm latte schema /workloads/latency.rn cassandra \
+  -P rows="$ROWS" -P blob_size="$BLOB_SIZE"
+
+echo "== [$SCENARIO] loading $ROWS rows x ${BLOB_SIZE} bytes =="
+docker compose run --rm latte load /workloads/latency.rn cassandra \
+  -P rows="$ROWS" -P blob_size="$BLOB_SIZE"
+
+# A bulk load creates many small SSTables; Cassandra keeps compacting them in
+# the background afterward. If the measured run starts before that settles,
+# it captures a transient "compaction is competing for disk I/O" state for a
+# while and then a sudden jump to post-compaction steady-state performance
+# partway through the run, rather than one consistent steady state. Force
+# and wait for a major compaction here so both scenarios are measured from
+# the same kind of settled state.
+echo "== [$SCENARIO] waiting for compaction to settle before measuring =="
+docker compose exec -T cassandra nodetool compact bench payload
+
+echo "== [$SCENARIO] measuring actual on-disk dataset size =="
+docker compose exec -T cassandra du -sb /var/lib/cassandra/data \
+  | tee "reports/raw/${SCENARIO}.disk-usage.txt"
+
+echo "== [$SCENARIO] running measured workload (warmup=$WARMUP duration=$DURATION, concurrency=$CONCURRENCY) =="
+docker compose run --rm latte run /workloads/latency.rn cassandra \
+  -P rows="$ROWS" -P blob_size="$BLOB_SIZE" \
+  -c "$CONNECTIONS" -t "$THREADS" -p "$CONCURRENCY" \
+  -w "$WARMUP" -d "$DURATION" \
+  --tag "scenario=$SCENARIO" \
+  -o "/reports/${SCENARIO}.json"
+
+echo "== [$SCENARIO] tearing down =="
+docker compose down -v
+
+echo "== [$SCENARIO] done: reports/raw/${SCENARIO}.json =="

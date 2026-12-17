@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cassandra Latency: resident vs disk-bound</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #8884; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #8882; }
+  code { font-family: ui-monospace, monospace; }
+  h2 { border-bottom: 1px solid #8884; padding-bottom: 0.25rem; margin-top: 2rem; }
+  .chart-legend { display: flex; gap: 1.5rem; margin-bottom: 0.5rem; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch { width: 0.9rem; height: 0.9rem; display: inline-block; border-radius: 2px; }
+</style>
+</head>
+<body>
+<h1>Cassandra Latency: Memory-Resident vs Disk-Bound Dataset</h1>
+<p>Comparison of Apache Cassandra read latency for the <code>resident</code> and <code>disk-bound</code> scenarios, run under the same fixed container memory budget and differing only in total loaded dataset size.</p>
+<h2 id="experiment-design">Experiment Design</h2>
+<p>This is a single-variable comparison: the only thing that differs between <code>resident</code> and <code>disk-bound</code> is the total loaded dataset size, controlled by the <code>rows</code> and <code>blob_size</code> workload parameters below. Every other variable is identical:</p>
+<table>
+<tr><th>Variable</th><th>Value</th></tr>
+<tr><td>Container memory limit (<code>mem_limit</code>)</td><td>2147483648 bytes (2048.0 MiB), identical for both scenarios</td></tr>
+<tr><td>Cassandra version</td><td><code>5.0.9</code> (both scenarios)</td></tr>
+<tr><td>Workload script and query shape</td><td><code>/workloads/latency.rn</code> (both scenarios)</td></tr>
+<tr><td>Client concurrency / connection count</td><td>fixed by the shared <code>docker-compose.yml</code> service definition used for both runs (see <a href="#reproduction">Reproduction</a>)</td></tr>
+<tr><td>Run duration (configured)</td><td>30s measured, 10s warmup (both scenarios)</td></tr>
+</table>
+<p>The one variable that differs between the two runs:</p>
+<table>
+<tr><th>Parameter</th><th>resident</th><th>disk-bound</th></tr>
+<tr><td>rows</td><td>150000</td><td>1500000</td></tr>
+<tr><td>blob_size</td><td>1024</td><td>2048</td></tr>
+</table>
+<h2>Dataset Size vs. Memory Limit</h2>
+<p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset size (via <code>du -sh</code> on the Cassandra data volume) divided by the configured container <code>mem_limit</code>.</p>
+<table>
+<tr><th>Scenario</th><th>mem_limit (bytes)</th><th>Measured on-disk dataset size (bytes)</th><th>dataset size / mem_limit ratio</th></tr>
+<tr><td><code>resident</code></td><td>2147483648 (2048.0 MiB)</td><td>140509184 (134.0 MiB)</td><td>0.0654</td></tr>
+<tr><td><code>disk-bound</code></td><td>2147483648 (2048.0 MiB)</td><td>3113851290 (2969.6 MiB)</td><td>1.4500</td></tr>
+</table>
+<h2>Latency Distribution</h2>
+<p>Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported alongside the request count and measured run duration for that run. The mean is included for context only and is never reported without these percentiles.</p>
+<table>
+<tr><th>Scenario</th><th>Request count</th><th>Run duration (measured, s)</th><th>mean (ms)</th><th>p50 (ms)</th><th>p90 (ms)</th><th>p99 (ms)</th><th>p99.9 (ms)</th><th>max (ms)</th></tr>
+<tr><td><code>resident</code></td><td>2705352</td><td>30.002</td><td>1.364</td><td>1.268</td><td>1.891</td><td>4.309</td><td>10.732</td><td>91.685</td></tr>
+<tr><td><code>disk-bound</code></td><td>710072</td><td>30.004</td><td>5.296</td><td>4.846</td><td>7.639</td><td>14.336</td><td>33.587</td><td>230.687</td></tr>
+</table>
+<h3>Delta per Percentile (resident vs disk-bound)</h3>
+<table>
+<tr><th>Percentile</th><th>resident (ms)</th><th>disk-bound (ms)</th><th>Difference (ms)</th><th>Ratio (disk-bound/resident)</th></tr>
+<tr><td>p50</td><td>1.268</td><td>4.846</td><td>+3.578</td><td>3.82x</td></tr>
+<tr><td>p90</td><td>1.891</td><td>7.639</td><td>+5.748</td><td>4.04x</td></tr>
+<tr><td>p99</td><td>4.309</td><td>14.336</td><td>+10.027</td><td>3.33x</td></tr>
+<tr><td>p99.9</td><td>10.732</td><td>33.587</td><td>+22.856</td><td>3.13x</td></tr>
+<tr><td>max</td><td>91.685</td><td>230.687</td><td>+139.002</td><td>2.52x</td></tr>
+</table>
+<h2>Percentile Comparison Chart</h2>
+<p>Bars use a log<sub>10</sub> scale on the vertical axis (latency in ms) so that both scenarios remain visible on the same chart; exact values are in the table above.</p>
+<svg viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Percentile latency comparison, log scale">
+<line x1="50" y1="280" x2="630" y2="280" stroke="currentColor" opacity="0.5" />
+<rect x="67.4" y="268.7" width="40.6" height="11.3" fill="#4a7fd6"><title>resident p50: 1.268 ms</title></rect>
+<rect x="112.0" y="204.6" width="40.6" height="75.4" fill="#d6734a"><title>disk-bound p50: 4.846 ms</title></rect>
+<text x="108.0" y="296.0" font-size="12" text-anchor="middle">p50</text>
+<rect x="183.4" y="249.5" width="40.6" height="30.5" fill="#4a7fd6"><title>resident p90: 1.891 ms</title></rect>
+<rect x="228.0" y="182.8" width="40.6" height="97.2" fill="#d6734a"><title>disk-bound p90: 7.639 ms</title></rect>
+<text x="224.0" y="296.0" font-size="12" text-anchor="middle">p90</text>
+<rect x="299.4" y="210.2" width="40.6" height="69.8" fill="#4a7fd6"><title>resident p99: 4.309 ms</title></rect>
+<rect x="344.0" y="152.8" width="40.6" height="127.2" fill="#d6734a"><title>disk-bound p99: 14.336 ms</title></rect>
+<text x="340.0" y="296.0" font-size="12" text-anchor="middle">p99</text>
+<rect x="415.4" y="166.6" width="40.6" height="113.4" fill="#4a7fd6"><title>resident p99.9: 10.732 ms</title></rect>
+<rect x="460.0" y="112.1" width="40.6" height="167.9" fill="#d6734a"><title>disk-bound p99.9: 33.587 ms</title></rect>
+<text x="456.0" y="296.0" font-size="12" text-anchor="middle">p99.9</text>
+<rect x="531.4" y="64.1" width="40.6" height="215.9" fill="#4a7fd6"><title>resident max: 91.685 ms</title></rect>
+<rect x="576.0" y="20.0" width="40.6" height="260.0" fill="#d6734a"><title>disk-bound max: 230.687 ms</title></rect>
+<text x="572.0" y="296.0" font-size="12" text-anchor="middle">max</text>
+</svg>
+<div class="chart-legend">
+<span><span class="swatch" style="background:#4a7fd6"></span>resident</span>
+<span><span class="swatch" style="background:#d6734a"></span>disk-bound</span>
+</div>
+<h2 id="reproduction">Reproduction</h2>
+<p>These numbers can be regenerated from a clean checkout with latte pinned to version <code>0.29.0</code> (see <code>docker/latte.Dockerfile</code>):</p>
+<pre><code>git clone &lt;this repository&gt; &amp;&amp; cd diff-db-latency
+
+./scripts/run_benchmark.sh resident 150000 1024 30s 10s
+./scripts/run_benchmark.sh disk-bound 1500000 2048 30s 10s
+</code></pre>
+<ul><li>Workload file: <code>/workloads/latency.rn</code> (<code>workloads/latency.rn</code> in this repository).</li>
+<li>Parameters: <code>rows</code> and <code>blob_size</code> as listed in <a href="#experiment-design">Experiment Design</a>.</li>
+<li>Warmup / measured duration: 10s / 30s (both scenarios).</li></ul>
+<h2>Scope and Limitations</h2>
+<p>This report does <strong>not</strong> show:</p>
+<ul>
+<li>Replication or consistency-level effects: a single Cassandra node is used, with <code>SimpleStrategy</code> and replication factor 1.</li>
+<li>Real network latency: all traffic between latte and Cassandra goes over loopback / local Docker networking, not a real network.</li>
+<li>A Cassandra-internal setting: the OS page cache that backs the "resident" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.</li>
+</ul>
+<h2>Raw Data</h2>
+<ul>
+<li><code>resident</code>: raw latte JSON report at <code>reports/raw/resident.json</code>, disk usage snapshot at <code>reports/raw/resident.disk-usage.txt</code>.</li>
+<li><code>disk-bound</code>: raw latte JSON report at <code>reports/raw/disk-bound.json</code>, disk usage snapshot at <code>reports/raw/disk-bound.disk-usage.txt</code>.</li>
+</ul>
+<p>Every number in this report can be traced back to these committed raw files.</p>
+<h2>External Tool Claims</h2>
+<p>This report does not repeat or endorse any performance claims that latte makes about itself in its own documentation (for example, comparisons against other benchmarking tools). If such a claim is ever quoted here, it must be explicitly labeled as latte's own, <strong>unverified by this repository</strong>, claim — never presented as something this repository measured.</p>
+</body>
+</html>

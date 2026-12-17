@@ -1,0 +1,32 @@
+services:
+  cassandra:
+    image: cassandra:5.0.9-bookworm
+    mem_limit: 2g
+    environment:
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 192M
+      CASSANDRA_CLUSTER_NAME: bench
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT now() FROM system.local' localhost"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+
+  latte:
+    build:
+      context: .
+      dockerfile: docker/latte.Dockerfile
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ./workloads:/workloads:ro
+      - ./reports/raw:/reports
+
+volumes:
+  cassandra_data:
