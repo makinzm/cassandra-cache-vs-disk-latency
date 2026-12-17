@@ -7,7 +7,9 @@
     "workload": "/workloads/latency.rn",
     "cass_version": "5.0.9",
     "cluster_name": "bench",
-    "connection": { "addresses": ["cassandra"] }
+    "threads": 1,
+    "concurrency": 128,
+    "connection": { "addresses": ["cassandra"], "count": 1, "consistency": "LocalOne" }
   },
   "percentiles": [0.0, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 75.0, 90.0, 95.0, 98.0, 99.0, 99.9, 99.99, 100.0],
   "result": {

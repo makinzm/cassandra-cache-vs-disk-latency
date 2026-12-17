@@ -31,6 +31,10 @@ pub struct RunConfig {
     pub warmup_duration_s: f64,
     pub tags: Vec<String>,
     pub params: Vec<(String, String)>,
+    pub threads: u64,
+    pub concurrency: u64,
+    pub connections: u64,
+    pub consistency: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -60,6 +64,15 @@ struct RawConf {
     params: Vec<(String, String)>,
     workload: String,
     cass_version: String,
+    threads: u64,
+    concurrency: u64,
+    connection: RawConnection,
+}
+
+#[derive(Debug, Deserialize)]
+struct RawConnection {
+    count: u64,
+    consistency: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -138,6 +151,10 @@ pub fn parse_latte_report(json_str: &str) -> Result<LatteReport> {
         warmup_duration_s: duration_seconds(&raw.conf.warmup_duration, "conf.warmup_duration")?,
         tags: raw.conf.tags,
         params: raw.conf.params,
+        threads: raw.conf.threads,
+        concurrency: raw.conf.concurrency,
+        connections: raw.conf.connection.count,
+        consistency: raw.conf.connection.consistency,
     };
 
     Ok(LatteReport {

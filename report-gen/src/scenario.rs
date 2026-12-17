@@ -1,6 +1,7 @@
 //! A single benchmark scenario's measured results, and the comparison between two.
 
 use crate::latte::LatteReport;
+use anyhow::{Result, anyhow};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScenarioReport {
@@ -38,28 +39,38 @@ pub struct Comparison {
 }
 
 impl Comparison {
-    /// Builds a comparison between two scenario reports. The two scenarios'
-    /// percentiles are expected to be in the same order, which holds as long as
-    /// both were produced by [`crate::latte::parse_latte_report`].
-    pub fn new(a: ScenarioReport, b: ScenarioReport) -> Self {
-        let percentile_deltas = a
-            .latency
-            .percentiles
-            .iter()
-            .zip(b.latency.percentiles.iter())
-            .map(|(pa, pb)| PercentileDelta {
+    /// Builds a comparison between two scenario reports. Percentiles are matched
+    /// by `name` (not by position), so this does not depend on both scenarios'
+    /// `percentiles` vectors being in the same order.
+    pub fn new(a: ScenarioReport, b: ScenarioReport) -> Result<Self> {
+        let mut percentile_deltas = Vec::with_capacity(a.latency.percentiles.len());
+        for pa in &a.latency.percentiles {
+            let pb = b
+                .latency
+                .percentiles
+                .iter()
+                .find(|p| p.name == pa.name)
+                .ok_or_else(|| {
+                    anyhow!(
+                        "scenario `{}` has percentile `{}` but scenario `{}` does not",
+                        a.label,
+                        pa.name,
+                        b.label
+                    )
+                })?;
+            percentile_deltas.push(PercentileDelta {
                 name: pa.name,
                 a_ms: pa.ms,
                 b_ms: pb.ms,
                 diff_ms: pb.ms - pa.ms,
                 ratio_b_over_a: pb.ms / pa.ms,
-            })
-            .collect();
+            });
+        }
 
-        Comparison {
+        Ok(Comparison {
             a,
             b,
             percentile_deltas,
-        }
+        })
     }
 }

@@ -56,6 +56,16 @@ fn parses_resident_sample_run_config() {
 }
 
 #[test]
+fn parses_resident_sample_client_load_settings() {
+    let report = parse_latte_report(&fixture("resident-sample.json")).unwrap();
+
+    assert_eq!(report.config.threads, 1);
+    assert_eq!(report.config.concurrency, 128);
+    assert_eq!(report.config.connections, 1);
+    assert_eq!(report.config.consistency, "LocalOne");
+}
+
+#[test]
 fn parses_disk_bound_sample() {
     let report = parse_latte_report(&fixture("disk-bound-sample.json")).unwrap();
 

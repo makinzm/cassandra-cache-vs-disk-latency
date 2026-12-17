@@ -30,7 +30,7 @@ fn sample_comparison() -> Comparison {
         "disk-bound-sample.json",
         "disk-bound-sample.disk-usage.txt",
     );
-    Comparison::new(resident, disk_bound)
+    Comparison::new(resident, disk_bound).unwrap()
 }
 
 #[test]

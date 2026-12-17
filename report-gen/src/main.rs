@@ -47,7 +47,7 @@ fn load_scenario(mem_limit_bytes: u64, args: &ScenarioArgs) -> Result<ScenarioRe
 fn run(cli: Cli) -> Result<()> {
     let scenario_a = load_scenario(cli.mem_limit_bytes, &cli.scenario_a)?;
     let scenario_b = load_scenario(cli.mem_limit_bytes, &cli.scenario_b)?;
-    let comparison = Comparison::new(scenario_a, scenario_b);
+    let comparison = Comparison::new(scenario_a, scenario_b)?;
 
     let markdown = render_markdown(&comparison);
     let html = render_html(&comparison);
