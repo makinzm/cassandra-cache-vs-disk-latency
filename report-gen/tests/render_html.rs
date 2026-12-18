@@ -90,6 +90,20 @@ fn has_reproduction_and_limitations_sections() {
 }
 
 #[test]
+fn limitations_states_the_closed_loop_concurrency_bound_nature_of_the_measurement() {
+    let html = render_html(&sample_comparison());
+    let lower = html.to_lowercase();
+    assert!(
+        lower.contains("closed-loop") || lower.contains("closed loop"),
+        "DoD item 5 requires stating this is a closed-loop measurement:\n{html}"
+    );
+    assert!(
+        lower.contains("rate limit"),
+        "DoD item 5 requires stating no -r rate limit was used:\n{html}"
+    );
+}
+
+#[test]
 fn points_to_raw_json_under_reports_raw() {
     let html = render_html(&sample_comparison());
     assert!(html.contains("reports/raw/resident.json"));

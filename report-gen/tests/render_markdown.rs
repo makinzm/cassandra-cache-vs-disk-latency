@@ -198,6 +198,24 @@ fn has_a_scope_and_limitations_section_covering_node_network_and_page_cache() {
 }
 
 #[test]
+fn scope_and_limitations_states_the_closed_loop_concurrency_bound_nature_of_the_measurement() {
+    let md = render_markdown(&sample_comparison());
+    let lower = md.to_lowercase();
+    assert!(
+        lower.contains("closed-loop") || lower.contains("closed loop"),
+        "DoD item 5 requires stating this is a closed-loop measurement:\n{md}"
+    );
+    assert!(
+        lower.contains("rate limit"),
+        "DoD item 5 requires stating no -r rate limit was used:\n{md}"
+    );
+    assert!(
+        lower.contains("queue") || lower.contains("waiting for a concurrency slot"),
+        "DoD item 5 requires noting the latency includes time waiting for a concurrency slot:\n{md}"
+    );
+}
+
+#[test]
 fn points_to_raw_json_under_reports_raw() {
     let md = render_markdown(&sample_comparison());
     assert!(md.contains("reports/raw/resident.json"));

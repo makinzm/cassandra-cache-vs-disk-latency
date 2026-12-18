@@ -205,8 +205,8 @@ fn render_dataset_vs_memory(out: &mut String, comparison: &Comparison) {
     writeln!(
         out,
         "<p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset \
-size (via <code>du -sh</code> on the Cassandra data volume) divided by the configured container \
-<code>mem_limit</code>.</p>"
+size (via <code>du -sb</code> on the Cassandra data volume, an exact byte count) divided by the \
+configured container <code>mem_limit</code>.</p>"
     )
     .unwrap();
     writeln!(out, "<table>").unwrap();
@@ -511,6 +511,11 @@ fn render_scope_and_limitations(out: &mut String) {
     writeln!(
         out,
         "<li>A Cassandra-internal setting: the OS page cache that backs the \"resident\" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.</li>"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "<li>A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no <code>-r</code> rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.</li>"
     )
     .unwrap();
     writeln!(out, "</ul>").unwrap();
