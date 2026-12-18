@@ -1,8 +1,10 @@
-//! Parses the plain-text output of `du -sh <path>` into a byte count.
+//! Parses the plain-text output of `du -sb <path>` into a byte count.
 
 use anyhow::{Context, Result, bail};
 
-/// Parses `du -sh` output (binary/1024-based units: K, M, G, T) into a byte count.
+/// Parses `du` output into a byte count. `scripts/run_benchmark.sh` uses `du -sb` (exact
+/// byte count, no unit suffix), which this also handles as its primary case; `K`/`M`/`G`/`T`
+/// suffixes (as `du -sh` would produce) are supported too, for any other caller.
 ///
 /// Only the first whitespace-separated field of the first line is used; the rest
 /// (typically the path) is ignored. A bare digit string with no unit suffix is

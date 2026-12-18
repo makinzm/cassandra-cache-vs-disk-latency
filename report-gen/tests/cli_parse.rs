@@ -112,6 +112,24 @@ fn rejects_non_numeric_mem_limit() {
 }
 
 #[test]
+fn rejects_zero_mem_limit() {
+    let err = parse_args(args(&[
+        "--mem-limit-bytes",
+        "0",
+        "--out-dir",
+        "reports",
+        "a",
+        "a.json",
+        "a.du.txt",
+        "b",
+        "b.json",
+        "b.du.txt",
+    ]))
+    .unwrap_err();
+    assert!(err.to_string().to_lowercase().contains("mem-limit-bytes"));
+}
+
+#[test]
 fn rejects_wrong_number_of_positional_args() {
     let too_few = parse_args(args(&[
         "--mem-limit-bytes",

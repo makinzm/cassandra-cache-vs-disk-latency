@@ -1,1 +1,1 @@
-134M	/var/lib/cassandra/data
+277017905	/var/lib/cassandra/data

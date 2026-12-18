@@ -56,6 +56,9 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Cli> {
 
     let mem_limit_bytes =
         mem_limit_bytes.ok_or_else(|| anyhow!("missing required --mem-limit-bytes flag"))?;
+    if mem_limit_bytes == 0 {
+        bail!("--mem-limit-bytes must be greater than 0 (dataset-to-mem ratio would be infinite)");
+    }
     let out_dir = out_dir.ok_or_else(|| anyhow!("missing required --out-dir flag"))?;
 
     if positional.len() != 6 {

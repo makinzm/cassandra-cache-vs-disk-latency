@@ -90,6 +90,20 @@ fn has_reproduction_and_limitations_sections() {
 }
 
 #[test]
+fn limitations_states_the_closed_loop_concurrency_bound_nature_of_the_measurement() {
+    let html = render_html(&sample_comparison());
+    let lower = html.to_lowercase();
+    assert!(
+        lower.contains("closed-loop") || lower.contains("closed loop"),
+        "DoD item 5 requires stating this is a closed-loop measurement:\n{html}"
+    );
+    assert!(
+        lower.contains("rate limit"),
+        "DoD item 5 requires stating no -r rate limit was used:\n{html}"
+    );
+}
+
+#[test]
 fn points_to_raw_json_under_reports_raw() {
     let html = render_html(&sample_comparison());
     assert!(html.contains("reports/raw/resident.json"));
@@ -102,6 +116,48 @@ fn labels_any_latte_marketing_claim_as_unverified() {
     let lower = html.to_lowercase();
     assert!(lower.contains("unverified"));
     assert!(lower.contains("latte"));
+}
+
+#[test]
+fn states_real_concurrency_heap_and_compaction_instead_of_a_docker_compose_claim() {
+    let html = render_html(&sample_comparison());
+    assert!(
+        !html.contains("fixed by the shared <code>docker-compose.yml</code> service definition"),
+        "report still hand-waves concurrency instead of stating the real measured value:\n{html}"
+    );
+    assert!(
+        html.contains("128"),
+        "missing real concurrency value in:\n{html}"
+    );
+    assert!(
+        html.contains("LocalOne"),
+        "missing consistency level in:\n{html}"
+    );
+    assert!(
+        html.to_lowercase().contains("heap"),
+        "missing JVM heap size in:\n{html}"
+    );
+    assert!(
+        html.to_lowercase().contains("compaction"),
+        "missing compaction-state note in:\n{html}"
+    );
+}
+
+#[test]
+fn reproduction_section_includes_concurrency_flags_and_report_gen_invocation() {
+    let html = render_html(&sample_comparison());
+    assert!(
+        html.contains("-c ") && html.contains("-t ") && html.contains("-p "),
+        "reproduction command omits concurrency flags:\n{html}"
+    );
+    assert!(
+        html.contains("report-gen"),
+        "reproduction section never shows the report-gen invocation itself:\n{html}"
+    );
+    assert!(
+        !html.contains("cd diff-db-latency"),
+        "reproduction command cds into the wrong directory name:\n{html}"
+    );
 }
 
 #[test]

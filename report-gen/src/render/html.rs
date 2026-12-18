@@ -1,7 +1,7 @@
 //! Self-contained HTML rendering of a [`Comparison`] (inline CSS, inline SVG chart,
 //! no external JS/CSS, no CDN links).
 
-use super::param;
+use super::{COMPACTION_NOTE, HEAP_SIZE, param};
 use crate::scenario::Comparison;
 use std::fmt::Write as _;
 
@@ -124,13 +124,48 @@ identical:</p>",
     .unwrap();
     writeln!(
         out,
-        "<tr><td>Client concurrency / connection count</td><td>fixed by the shared <code>docker-compose.yml</code> service definition used for both runs (see <a href=\"#reproduction\">Reproduction</a>)</td></tr>"
+        "<tr><td>Cassandra JVM heap size (<code>MAX_HEAP_SIZE</code>)</td><td><code>{HEAP_SIZE}</code> (both scenarios, see <code>docker-compose.yml</code>)</td></tr>"
     )
     .unwrap();
+    let ac = &a.latency.config;
+    let bc = &b.latency.config;
+    if ac.concurrency == bc.concurrency
+        && ac.threads == bc.threads
+        && ac.connections == bc.connections
+    {
+        writeln!(
+            out,
+            "<tr><td>Client concurrency / connection count</td><td>{concurrency} in-flight requests ({threads} thread(s) x {connections} connection(s), <code>{consistency}</code> consistency), identical for both scenarios</td></tr>",
+            concurrency = ac.concurrency,
+            threads = ac.threads,
+            connections = ac.connections,
+            consistency = escape(&ac.consistency),
+        )
+        .unwrap();
+    } else {
+        writeln!(
+            out,
+            "<tr><td>Client concurrency / connection count</td><td><strong>mismatch</strong>: {a_label}={a_concurrency} in-flight ({a_threads}t x {a_connections}c), {b_label}={b_concurrency} in-flight ({b_threads}t x {b_connections}c)</td></tr>",
+            a_label = escape(&a.label),
+            a_concurrency = ac.concurrency,
+            a_threads = ac.threads,
+            a_connections = ac.connections,
+            b_label = escape(&b.label),
+            b_concurrency = bc.concurrency,
+            b_threads = bc.threads,
+            b_connections = bc.connections,
+        )
+        .unwrap();
+    }
     writeln!(
         out,
         "<tr><td>Run duration (configured)</td><td>{}s measured, {}s warmup (both scenarios)</td></tr>",
         a.latency.config.run_duration_s, a.latency.config.warmup_duration_s
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "<tr><td>Compaction state</td><td>{COMPACTION_NOTE}</td></tr>"
     )
     .unwrap();
     writeln!(out, "</table>").unwrap();
@@ -170,8 +205,8 @@ fn render_dataset_vs_memory(out: &mut String, comparison: &Comparison) {
     writeln!(
         out,
         "<p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset \
-size (via <code>du -sh</code> on the Cassandra data volume) divided by the configured container \
-<code>mem_limit</code>.</p>"
+size (via <code>du -sb</code> on the Cassandra data volume, an exact byte count) divided by the \
+configured container <code>mem_limit</code>.</p>"
     )
     .unwrap();
     writeln!(out, "<table>").unwrap();
@@ -398,7 +433,7 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
     .unwrap();
     writeln!(
         out,
-        "<pre><code>git clone &lt;this repository&gt; &amp;&amp; cd diff-db-latency\n"
+        "<pre><code>git clone &lt;this repository&gt; &amp;&amp; cd cassandra-cache-vs-disk-latency\n"
     )
     .unwrap();
     for scenario in [a, b] {
@@ -413,6 +448,24 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
         )
         .unwrap();
     }
+    writeln!(
+        out,
+        "report-gen --mem-limit-bytes {mem_limit} --out-dir reports \\",
+        mem_limit = a.mem_limit_bytes,
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "  {a_label} reports/raw/{a_label}.json reports/raw/{a_label}.disk-usage.txt \\",
+        a_label = escape(&a.label),
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "  {b_label} reports/raw/{b_label}.json reports/raw/{b_label}.disk-usage.txt",
+        b_label = escape(&b.label),
+    )
+    .unwrap();
     writeln!(out, "</code></pre>").unwrap();
     writeln!(
         out,
@@ -423,6 +476,14 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
     writeln!(
         out,
         "<li>Parameters: <code>rows</code> and <code>blob_size</code> as listed in <a href=\"#experiment-design\">Experiment Design</a>.</li>"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "<li>Client concurrency: <code>-c {connections} -t {threads} -p {concurrency}</code> (connections, threads, in-flight requests), hard-coded identically for both scenarios inside <code>scripts/run_benchmark.sh</code>, not passed on this command line.</li>",
+        connections = a.latency.config.connections,
+        threads = a.latency.config.threads,
+        concurrency = a.latency.config.concurrency,
     )
     .unwrap();
     writeln!(
@@ -450,6 +511,11 @@ fn render_scope_and_limitations(out: &mut String) {
     writeln!(
         out,
         "<li>A Cassandra-internal setting: the OS page cache that backs the \"resident\" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.</li>"
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "<li>A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no <code>-r</code> rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.</li>"
     )
     .unwrap();
     writeln!(out, "</ul>").unwrap();
