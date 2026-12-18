@@ -1,6 +1,6 @@
 //! Markdown rendering of a [`Comparison`].
 
-use super::{LATTE_VERSION, mib, param};
+use super::{COMPACTION_NOTE, HEAP_SIZE, LATTE_VERSION, mib, param};
 use crate::scenario::Comparison;
 use std::fmt::Write as _;
 
@@ -85,15 +85,46 @@ parameters below. Every other variable is identical:",
     .unwrap();
     writeln!(
         out,
-        "| Client concurrency / connection count | fixed by the shared `docker-compose.yml` service definition used for both runs (see [Reproduction](#reproduction)) |"
+        "| Cassandra JVM heap size (`MAX_HEAP_SIZE`) | `{HEAP_SIZE}` (both scenarios, see `docker-compose.yml`) |"
     )
     .unwrap();
+    let ac = &a.latency.config;
+    let bc = &b.latency.config;
+    if ac.concurrency == bc.concurrency
+        && ac.threads == bc.threads
+        && ac.connections == bc.connections
+    {
+        writeln!(
+            out,
+            "| Client concurrency / connection count | {concurrency} in-flight requests ({threads} thread(s) x {connections} connection(s), `{consistency}` consistency), identical for both scenarios |",
+            concurrency = ac.concurrency,
+            threads = ac.threads,
+            connections = ac.connections,
+            consistency = ac.consistency,
+        )
+        .unwrap();
+    } else {
+        writeln!(
+            out,
+            "| Client concurrency / connection count | **mismatch**: `{a_label}` = {a_concurrency} in-flight ({a_threads}t x {a_connections}c), `{b_label}` = {b_concurrency} in-flight ({b_threads}t x {b_connections}c) |",
+            a_label = a.label,
+            a_concurrency = ac.concurrency,
+            a_threads = ac.threads,
+            a_connections = ac.connections,
+            b_label = b.label,
+            b_concurrency = bc.concurrency,
+            b_threads = bc.threads,
+            b_connections = bc.connections,
+        )
+        .unwrap();
+    }
     writeln!(
         out,
         "| Run duration (configured) | {}s measured, {}s warmup (both scenarios) |",
         a.latency.config.run_duration_s, a.latency.config.warmup_duration_s
     )
     .unwrap();
+    writeln!(out, "| Compaction state | {COMPACTION_NOTE} |").unwrap();
     writeln!(out).unwrap();
 
     writeln!(out, "The one variable that differs between the two runs:").unwrap();
@@ -238,7 +269,11 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
     .unwrap();
     writeln!(out).unwrap();
     writeln!(out, "```bash").unwrap();
-    writeln!(out, "git clone <this repository> && cd diff-db-latency").unwrap();
+    writeln!(
+        out,
+        "git clone <this repository> && cd cassandra-cache-vs-disk-latency"
+    )
+    .unwrap();
     for scenario in [a, b] {
         writeln!(
             out,
@@ -251,6 +286,24 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
         )
         .unwrap();
     }
+    writeln!(
+        out,
+        "report-gen --mem-limit-bytes {mem_limit} --out-dir reports \\",
+        mem_limit = a.mem_limit_bytes,
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "  {a_label} reports/raw/{a_label}.json reports/raw/{a_label}.disk-usage.txt \\",
+        a_label = a.label,
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "  {b_label} reports/raw/{b_label}.json reports/raw/{b_label}.disk-usage.txt",
+        b_label = b.label,
+    )
+    .unwrap();
     writeln!(out, "```").unwrap();
     writeln!(out).unwrap();
     writeln!(
@@ -262,6 +315,14 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
     writeln!(
         out,
         "- Parameters: `rows` and `blob_size` as listed in [Experiment Design](#experiment-design)."
+    )
+    .unwrap();
+    writeln!(
+        out,
+        "- Client concurrency: `-c {connections} -t {threads} -p {concurrency}` (connections, threads, in-flight requests), hard-coded identically for both scenarios inside `scripts/run_benchmark.sh`, not passed on this command line.",
+        connections = a.latency.config.connections,
+        threads = a.latency.config.threads,
+        concurrency = a.latency.config.concurrency,
     )
     .unwrap();
     writeln!(

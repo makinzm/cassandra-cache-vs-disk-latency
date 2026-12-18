@@ -1,4 +1,4 @@
-use report_gen::latte::parse_latte_report;
+use report_gen::latte::{LatteReport, PercentilePoint, RunConfig, parse_latte_report};
 use report_gen::render::render_markdown;
 use report_gen::scenario::{Comparison, ScenarioReport};
 use std::fs;
@@ -91,6 +91,100 @@ fn has_a_reproduction_section_with_pinned_latte_version_and_workload_path() {
     assert!(md.contains("/workloads/latency.rn"));
     assert!(md.contains("rows"));
     assert!(md.contains("blob_size"));
+}
+
+#[test]
+fn states_real_concurrency_instead_of_a_docker_compose_claim() {
+    let md = render_markdown(&sample_comparison());
+    assert!(
+        !md.contains("fixed by the shared `docker-compose.yml` service definition"),
+        "report still hand-waves concurrency instead of stating the real measured value:\n{md}"
+    );
+    // Both sample fixtures carry threads=1, concurrency=128, connection.count=1, consistency=LocalOne.
+    assert!(
+        md.contains("128"),
+        "missing real concurrency value in:\n{md}"
+    );
+    assert!(
+        md.contains("LocalOne"),
+        "missing consistency level in:\n{md}"
+    );
+}
+
+#[test]
+fn states_jvm_heap_size_and_compaction_state_as_fixed_variables() {
+    let md = render_markdown(&sample_comparison());
+    let lower = md.to_lowercase();
+    assert!(
+        lower.contains("heap"),
+        "missing JVM heap size as a fixed variable in:\n{md}"
+    );
+    assert!(
+        lower.contains("compaction"),
+        "missing compaction-state note in:\n{md}"
+    );
+}
+
+#[test]
+fn reproduction_section_includes_concurrency_flags_and_report_gen_invocation() {
+    let md = render_markdown(&sample_comparison());
+    assert!(
+        md.contains("-c ") && md.contains("-t ") && md.contains("-p "),
+        "reproduction command omits concurrency flags:\n{md}"
+    );
+    assert!(
+        md.contains("report-gen") || md.contains("cargo run"),
+        "reproduction section never shows the report-gen invocation itself:\n{md}"
+    );
+    assert!(
+        !md.contains("cd diff-db-latency"),
+        "reproduction command cds into the wrong directory name (should match the actual repo name a `git clone` produces):\n{md}"
+    );
+}
+
+fn scenario_with_concurrency(label: &str, concurrency: u64) -> ScenarioReport {
+    ScenarioReport {
+        label: label.to_string(),
+        mem_limit_bytes: MEM_LIMIT_BYTES,
+        disk_usage_bytes: 1,
+        latency: LatteReport {
+            elapsed_time_s: 1.0,
+            request_count: 1,
+            error_count: 0,
+            mean_ms: 1.0,
+            percentiles: vec![PercentilePoint {
+                name: "p50",
+                ms: 1.0,
+            }],
+            config: RunConfig {
+                cass_version: "5.0.9".to_string(),
+                workload: "/workloads/latency.rn".to_string(),
+                run_duration_s: 1.0,
+                warmup_duration_s: 1.0,
+                tags: vec![],
+                params: vec![
+                    ("rows".to_string(), "1".to_string()),
+                    ("blob_size".to_string(), "1".to_string()),
+                ],
+                threads: 1,
+                concurrency,
+                connections: 1,
+                consistency: "LocalOne".to_string(),
+            },
+        },
+    }
+}
+
+#[test]
+fn flags_mismatched_concurrency_between_scenarios() {
+    let a = scenario_with_concurrency("a", 64);
+    let b = scenario_with_concurrency("b", 128);
+    let comparison = Comparison::new(a, b).unwrap();
+    let md = render_markdown(&comparison);
+    assert!(
+        md.to_lowercase().contains("mismatch"),
+        "differing concurrency between scenarios should be flagged, not silently reported as fixed:\n{md}"
+    );
 }
 
 #[test]

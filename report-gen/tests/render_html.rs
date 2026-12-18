@@ -105,6 +105,48 @@ fn labels_any_latte_marketing_claim_as_unverified() {
 }
 
 #[test]
+fn states_real_concurrency_heap_and_compaction_instead_of_a_docker_compose_claim() {
+    let html = render_html(&sample_comparison());
+    assert!(
+        !html.contains("fixed by the shared <code>docker-compose.yml</code> service definition"),
+        "report still hand-waves concurrency instead of stating the real measured value:\n{html}"
+    );
+    assert!(
+        html.contains("128"),
+        "missing real concurrency value in:\n{html}"
+    );
+    assert!(
+        html.contains("LocalOne"),
+        "missing consistency level in:\n{html}"
+    );
+    assert!(
+        html.to_lowercase().contains("heap"),
+        "missing JVM heap size in:\n{html}"
+    );
+    assert!(
+        html.to_lowercase().contains("compaction"),
+        "missing compaction-state note in:\n{html}"
+    );
+}
+
+#[test]
+fn reproduction_section_includes_concurrency_flags_and_report_gen_invocation() {
+    let html = render_html(&sample_comparison());
+    assert!(
+        html.contains("-c ") && html.contains("-t ") && html.contains("-p "),
+        "reproduction command omits concurrency flags:\n{html}"
+    );
+    assert!(
+        html.contains("report-gen"),
+        "reproduction section never shows the report-gen invocation itself:\n{html}"
+    );
+    assert!(
+        !html.contains("cd diff-db-latency"),
+        "reproduction command cds into the wrong directory name:\n{html}"
+    );
+}
+
+#[test]
 fn escapes_scenario_labels_to_avoid_html_injection() {
     let mut comparison = sample_comparison();
     comparison.a.label = "<script>alert(1)</script>".to_string();
