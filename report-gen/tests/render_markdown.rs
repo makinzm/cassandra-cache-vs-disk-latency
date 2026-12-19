@@ -170,9 +170,60 @@ fn scenario_with_concurrency(label: &str, concurrency: u64) -> ScenarioReport {
                 concurrency,
                 connections: 1,
                 consistency: "LocalOne".to_string(),
+                rate: None,
             },
         },
     }
+}
+
+fn scenario_with_rate(label: &str, rate: Option<f64>) -> ScenarioReport {
+    let mut scenario = scenario_with_concurrency(label, 128);
+    scenario.latency.config.rate = rate;
+    scenario
+}
+
+#[test]
+fn closed_loop_scenarios_still_get_the_closed_loop_caveat() {
+    let a = scenario_with_rate("a", None);
+    let b = scenario_with_rate("b", None);
+    let comparison = Comparison::new(a, b).unwrap();
+    let md = render_markdown(&comparison);
+    let lower = md.to_lowercase();
+    assert!(lower.contains("closed-loop") || lower.contains("closed loop"));
+    assert!(
+        !lower.contains("open-loop") && !lower.contains("open loop"),
+        "closed-loop scenarios should not be mislabeled open-loop:\n{md}"
+    );
+}
+
+#[test]
+fn open_loop_scenarios_are_labeled_open_loop_with_the_real_rate_not_falsely_closed_loop() {
+    let a = scenario_with_rate("a", Some(5000.0));
+    let b = scenario_with_rate("b", Some(5000.0));
+    let comparison = Comparison::new(a, b).unwrap();
+    let md = render_markdown(&comparison);
+    let lower = md.to_lowercase();
+    assert!(
+        lower.contains("open-loop") || lower.contains("open loop"),
+        "report ran with -r 5000 but doesn't say open-loop:\n{md}"
+    );
+    assert!(md.contains("5000"), "missing the real rate value in:\n{md}");
+    assert!(
+        !lower.contains("no `-r` rate limit") && !lower.contains("no -r rate limit"),
+        "report ran with -r 5000 but still falsely claims no rate limit was set:\n{md}"
+    );
+}
+
+#[test]
+fn flags_mismatched_rate_between_scenarios() {
+    let a = scenario_with_rate("a", None);
+    let b = scenario_with_rate("b", Some(5000.0));
+    let comparison = Comparison::new(a, b).unwrap();
+    let md = render_markdown(&comparison);
+    assert!(
+        md.to_lowercase().contains("mismatch"),
+        "one scenario closed-loop and the other open-loop should be flagged, not silently reported as consistent:\n{md}"
+    );
 }
 
 #[test]

@@ -161,6 +161,27 @@ fn reproduction_section_includes_concurrency_flags_and_report_gen_invocation() {
 }
 
 #[test]
+fn open_loop_scenarios_are_labeled_open_loop_with_the_real_rate_not_falsely_closed_loop() {
+    let mut comparison = sample_comparison();
+    comparison.a.latency.config.rate = Some(5000.0);
+    comparison.b.latency.config.rate = Some(5000.0);
+    let html = render_html(&comparison);
+    let lower = html.to_lowercase();
+    assert!(
+        lower.contains("open-loop") || lower.contains("open loop"),
+        "report ran with -r 5000 but doesn't say open-loop:\n{html}"
+    );
+    assert!(
+        html.contains("5000"),
+        "missing the real rate value in:\n{html}"
+    );
+    assert!(
+        !lower.contains("no <code>-r</code> rate limit"),
+        "report ran with -r 5000 but still falsely claims no rate limit was set:\n{html}"
+    );
+}
+
+#[test]
 fn escapes_scenario_labels_to_avoid_html_injection() {
     let mut comparison = sample_comparison();
     comparison.a.label = "<script>alert(1)</script>".to_string();

@@ -84,6 +84,32 @@ fn parses_disk_bound_sample() {
 }
 
 #[test]
+fn rate_defaults_to_none_when_absent_ie_closed_loop() {
+    let report = parse_latte_report(&fixture("resident-sample.json")).unwrap();
+    assert_eq!(report.config.rate, None);
+}
+
+#[test]
+fn parses_an_explicit_rate_limit_ie_open_loop() {
+    let json = fixture("resident-sample.json");
+    let mut value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    value["conf"]["rate"] = serde_json::json!(5000.0);
+
+    let report = parse_latte_report(&value.to_string()).unwrap();
+    assert_eq!(report.config.rate, Some(5000.0));
+}
+
+#[test]
+fn parses_a_null_rate_as_none_ie_closed_loop() {
+    let json = fixture("resident-sample.json");
+    let mut value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    value["conf"]["rate"] = serde_json::Value::Null;
+
+    let report = parse_latte_report(&value.to_string()).unwrap();
+    assert_eq!(report.config.rate, None);
+}
+
+#[test]
 fn rejects_invalid_json() {
     assert!(parse_latte_report("not json").is_err());
 }

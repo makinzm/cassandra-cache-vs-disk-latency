@@ -123,6 +123,7 @@ fn minimal_latency(percentiles: Vec<PercentilePoint>) -> LatteReport {
             concurrency: 1,
             connections: 1,
             consistency: "LocalOne".to_string(),
+            rate: None,
         },
     }
 }

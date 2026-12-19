@@ -43,7 +43,7 @@ dataset size.</p>",
     render_latency_distribution(&mut out, comparison);
     render_percentile_chart(&mut out, comparison);
     render_reproduction(&mut out, comparison);
-    render_scope_and_limitations(&mut out);
+    render_scope_and_limitations(&mut out, comparison);
     render_raw_data(&mut out, comparison);
     render_external_claims(&mut out);
 
@@ -494,7 +494,10 @@ fn render_reproduction(out: &mut String, comparison: &Comparison) {
     .unwrap();
 }
 
-fn render_scope_and_limitations(out: &mut String) {
+fn render_scope_and_limitations(out: &mut String, comparison: &Comparison) {
+    let a = &comparison.a;
+    let b = &comparison.b;
+
     writeln!(out, "<h2>Scope and Limitations</h2>").unwrap();
     writeln!(out, "<p>This report does <strong>not</strong> show:</p>").unwrap();
     writeln!(out, "<ul>").unwrap();
@@ -513,11 +516,33 @@ fn render_scope_and_limitations(out: &mut String) {
         "<li>A Cassandra-internal setting: the OS page cache that backs the \"resident\" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.</li>"
     )
     .unwrap();
-    writeln!(
-        out,
-        "<li>A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no <code>-r</code> rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.</li>"
-    )
-    .unwrap();
+    match (a.latency.config.rate, b.latency.config.rate) {
+        (None, None) => {
+            writeln!(
+                out,
+                "<li>A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no <code>-r</code> rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.</li>"
+            )
+            .unwrap();
+        }
+        (Some(ra), Some(rb)) if ra == rb => {
+            writeln!(
+                out,
+                "<li>A closed-loop measurement: both scenarios instead run open-loop with <code>-r {ra}</code> (requests arrive on a fixed {ra} req/s schedule regardless of server response time, both scenarios), so reported latency is not entangled with the <code>throughput x mean_latency ~= concurrency</code> queueing identity that a closed-loop (no <code>-r</code>) run would show.</li>"
+            )
+            .unwrap();
+        }
+        (ra, rb) => {
+            writeln!(
+                out,
+                "<li>A single consistent measurement mode: <strong>mismatch</strong>: {a_label} rate = {a_rate}, {b_label} rate = {b_rate} (no value means closed-loop, a number means open-loop at that req/s) -- the two scenarios are not directly comparable until this is fixed.</li>",
+                a_label = escape(&a.label),
+                a_rate = ra.map_or("none (closed-loop)".to_string(), |r| format!("{r} req/s (open-loop)")),
+                b_label = escape(&b.label),
+                b_rate = rb.map_or("none (closed-loop)".to_string(), |r| format!("{r} req/s (open-loop)")),
+            )
+            .unwrap();
+        }
+    }
     writeln!(out, "</ul>").unwrap();
 }
 
