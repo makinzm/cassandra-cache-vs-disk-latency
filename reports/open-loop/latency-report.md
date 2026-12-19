@@ -76,7 +76,7 @@ This report does **not** show:
 - Replication or consistency-level effects: a single Cassandra node is used, with `SimpleStrategy` and replication factor 1.
 - Real network latency: all traffic between latte and Cassandra goes over loopback / local Docker networking, not a real network.
 - A Cassandra-internal setting: the OS page cache that backs the "resident" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.
-- A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no `-r` rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.
+- A closed-loop measurement: both scenarios instead run open-loop with `-r 5000` (requests arrive on a fixed 5000 req/s schedule regardless of server response time, both scenarios), so reported latency is not entangled with the `throughput x mean_latency ~= concurrency` queueing identity that a closed-loop (no `-r`) run would show.
 
 ## Raw Data
 

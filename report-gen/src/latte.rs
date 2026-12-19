@@ -35,6 +35,12 @@ pub struct RunConfig {
     pub concurrency: u64,
     pub connections: u64,
     pub consistency: String,
+    /// `None` means closed-loop (no `-r` rate limit): latte issues requests as fast as
+    /// it can while keeping `concurrency` in flight. `Some(rate)` means open-loop:
+    /// requests arrive on a fixed `rate`-req/s schedule regardless of server response
+    /// time. Absent from older raw JSON (before this benchmark used `-r`), which is
+    /// treated the same as an explicit `null` -- closed-loop.
+    pub rate: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -67,6 +73,8 @@ struct RawConf {
     threads: u64,
     concurrency: u64,
     connection: RawConnection,
+    #[serde(default)]
+    rate: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -155,6 +163,7 @@ pub fn parse_latte_report(json_str: &str) -> Result<LatteReport> {
         concurrency: raw.conf.concurrency,
         connections: raw.conf.connection.count,
         consistency: raw.conf.connection.consistency,
+        rate: raw.conf.rate,
     };
 
     Ok(LatteReport {
