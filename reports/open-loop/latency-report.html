@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cassandra Latency: resident-open-loop vs disk-bound-open-loop</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #8884; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #8882; }
+  code { font-family: ui-monospace, monospace; }
+  h2 { border-bottom: 1px solid #8884; padding-bottom: 0.25rem; margin-top: 2rem; }
+  .chart-legend { display: flex; gap: 1.5rem; margin-bottom: 0.5rem; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch { width: 0.9rem; height: 0.9rem; display: inline-block; border-radius: 2px; }
+</style>
+</head>
+<body>
+<h1>Cassandra Latency: Memory-Resident vs Disk-Bound Dataset</h1>
+<p>Comparison of Apache Cassandra read latency for the <code>resident-open-loop</code> and <code>disk-bound-open-loop</code> scenarios, run under the same fixed container memory budget and differing only in total loaded dataset size.</p>
+<h2 id="experiment-design">Experiment Design</h2>
+<p>This is a single-variable comparison: the only thing that differs between <code>resident-open-loop</code> and <code>disk-bound-open-loop</code> is the total loaded dataset size, controlled by the <code>rows</code> and <code>blob_size</code> workload parameters below. Every other variable is identical:</p>
+<table>
+<tr><th>Variable</th><th>Value</th></tr>
+<tr><td>Container memory limit (<code>mem_limit</code>)</td><td>2147483648 bytes (2048.0 MiB), identical for both scenarios</td></tr>
+<tr><td>Cassandra version</td><td><code>5.0.9</code> (both scenarios)</td></tr>
+<tr><td>Workload script and query shape</td><td><code>/workloads/latency.rn</code> (both scenarios)</td></tr>
+<tr><td>Cassandra JVM heap size (<code>MAX_HEAP_SIZE</code>)</td><td><code>768M</code> (both scenarios, see <code>docker-compose.yml</code>)</td></tr>
+<tr><td>Client concurrency / connection count</td><td>128 in-flight requests (1 thread(s) x 1 connection(s), <code>LocalQuorum</code> consistency), identical for both scenarios</td></tr>
+<tr><td>Run duration (configured)</td><td>30s measured, 10s warmup (both scenarios)</td></tr>
+<tr><td>Compaction state</td><td>forced to a settled state via `nodetool compact` after loading, before the measured run starts (both scenarios)</td></tr>
+</table>
+<p>The one variable that differs between the two runs:</p>
+<table>
+<tr><th>Parameter</th><th>resident-open-loop</th><th>disk-bound-open-loop</th></tr>
+<tr><td>rows</td><td>150000</td><td>1500000</td></tr>
+<tr><td>blob_size</td><td>2048</td><td>2048</td></tr>
+</table>
+<h2>Dataset Size vs. Memory Limit</h2>
+<p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset size (via <code>du -sb</code> on the Cassandra data volume, an exact byte count) divided by the configured container <code>mem_limit</code>.</p>
+<table>
+<tr><th>Scenario</th><th>mem_limit (bytes)</th><th>Measured on-disk dataset size (bytes)</th><th>dataset size / mem_limit ratio</th></tr>
+<tr><td><code>resident-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>277123322 (264.3 MiB)</td><td>0.1290</td></tr>
+<tr><td><code>disk-bound-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>3143428350 (2997.8 MiB)</td><td>1.4638</td></tr>
+</table>
+<h2>Latency Distribution</h2>
+<p>Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported alongside the request count and measured run duration for that run. The mean is included for context only and is never reported without these percentiles.</p>
+<table>
+<tr><th>Scenario</th><th>Request count</th><th>Run duration (measured, s)</th><th>mean (ms)</th><th>p50 (ms)</th><th>p90 (ms)</th><th>p99 (ms)</th><th>p99.9 (ms)</th><th>max (ms)</th></tr>
+<tr><td><code>resident-open-loop</code></td><td>149921</td><td>30.001</td><td>0.148</td><td>0.134</td><td>0.175</td><td>0.274</td><td>3.779</td><td>16.925</td></tr>
+<tr><td><code>disk-bound-open-loop</code></td><td>149747</td><td>30.002</td><td>0.351</td><td>0.292</td><td>0.472</td><td>1.521</td><td>6.783</td><td>15.090</td></tr>
+</table>
+<h3>Delta per Percentile (resident-open-loop vs disk-bound-open-loop)</h3>
+<table>
+<tr><th>Percentile</th><th>resident-open-loop (ms)</th><th>disk-bound-open-loop (ms)</th><th>Difference (ms)</th><th>Ratio (disk-bound-open-loop/resident-open-loop)</th></tr>
+<tr><td>p50</td><td>0.134</td><td>0.292</td><td>+0.158</td><td>2.18x</td></tr>
+<tr><td>p90</td><td>0.175</td><td>0.472</td><td>+0.298</td><td>2.70x</td></tr>
+<tr><td>p99</td><td>0.274</td><td>1.521</td><td>+1.246</td><td>5.54x</td></tr>
+<tr><td>p99.9</td><td>3.779</td><td>6.783</td><td>+3.004</td><td>1.80x</td></tr>
+<tr><td>max</td><td>16.925</td><td>15.090</td><td>-1.835</td><td>0.89x</td></tr>
+</table>
+<h2>Percentile Comparison Chart</h2>
+<p>Bars use a log<sub>10</sub> scale on the vertical axis (latency in ms) so that both scenarios remain visible on the same chart; exact values are in the table above.</p>
+<svg viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Percentile latency comparison, log scale">
+<line x1="50" y1="280" x2="630" y2="280" stroke="currentColor" opacity="0.5" />
+<rect x="67.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p50: 0.134 ms</title></rect>
+<rect x="112.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p50: 0.292 ms</title></rect>
+<text x="108.0" y="296.0" font-size="12" text-anchor="middle">p50</text>
+<rect x="183.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p90: 0.175 ms</title></rect>
+<rect x="228.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p90: 0.472 ms</title></rect>
+<text x="224.0" y="296.0" font-size="12" text-anchor="middle">p90</text>
+<rect x="299.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p99: 0.274 ms</title></rect>
+<rect x="344.0" y="241.5" width="40.6" height="38.5" fill="#d6734a"><title>disk-bound-open-loop p99: 1.521 ms</title></rect>
+<text x="340.0" y="296.0" font-size="12" text-anchor="middle">p99</text>
+<rect x="415.4" y="157.8" width="40.6" height="122.2" fill="#4a7fd6"><title>resident-open-loop p99.9: 3.779 ms</title></rect>
+<rect x="460.0" y="104.0" width="40.6" height="176.0" fill="#d6734a"><title>disk-bound-open-loop p99.9: 6.783 ms</title></rect>
+<text x="456.0" y="296.0" font-size="12" text-anchor="middle">p99.9</text>
+<rect x="531.4" y="20.0" width="40.6" height="260.0" fill="#4a7fd6"><title>resident-open-loop max: 16.925 ms</title></rect>
+<rect x="576.0" y="30.5" width="40.6" height="249.5" fill="#d6734a"><title>disk-bound-open-loop max: 15.090 ms</title></rect>
+<text x="572.0" y="296.0" font-size="12" text-anchor="middle">max</text>
+</svg>
+<div class="chart-legend">
+<span><span class="swatch" style="background:#4a7fd6"></span>resident-open-loop</span>
+<span><span class="swatch" style="background:#d6734a"></span>disk-bound-open-loop</span>
+</div>
+<h2 id="reproduction">Reproduction</h2>
+<p>These numbers can be regenerated from a clean checkout with latte pinned to version <code>0.29.0</code> (see <code>docker/latte.Dockerfile</code>):</p>
+<pre><code>git clone &lt;this repository&gt; &amp;&amp; cd cassandra-cache-vs-disk-latency
+
+./scripts/run_benchmark.sh resident-open-loop 150000 2048 30s 10s
+./scripts/run_benchmark.sh disk-bound-open-loop 1500000 2048 30s 10s
+report-gen --mem-limit-bytes 2147483648 --out-dir reports \
+  resident-open-loop reports/raw/resident-open-loop.json reports/raw/resident-open-loop.disk-usage.txt \
+  disk-bound-open-loop reports/raw/disk-bound-open-loop.json reports/raw/disk-bound-open-loop.disk-usage.txt
+</code></pre>
+<ul><li>Workload file: <code>/workloads/latency.rn</code> (<code>workloads/latency.rn</code> in this repository).</li>
+<li>Parameters: <code>rows</code> and <code>blob_size</code> as listed in <a href="#experiment-design">Experiment Design</a>.</li>
+<li>Client concurrency: <code>-c 1 -t 1 -p 128</code> (connections, threads, in-flight requests), hard-coded identically for both scenarios inside <code>scripts/run_benchmark.sh</code>, not passed on this command line.</li>
+<li>Warmup / measured duration: 10s / 30s (both scenarios).</li></ul>
+<h2>Scope and Limitations</h2>
+<p>This report does <strong>not</strong> show:</p>
+<ul>
+<li>Replication or consistency-level effects: a single Cassandra node is used, with <code>SimpleStrategy</code> and replication factor 1.</li>
+<li>Real network latency: all traffic between latte and Cassandra goes over loopback / local Docker networking, not a real network.</li>
+<li>A Cassandra-internal setting: the OS page cache that backs the "resident" scenario's speed is a host-wide resource shared with every other process on the machine running the benchmark, not something Cassandra itself manages or guarantees.</li>
+<li>A single isolated request's latency under no contention: both scenarios run with a fixed client concurrency and no <code>-r</code> rate limit (a closed-loop, concurrency-bound measurement), so every reported latency number includes time spent waiting for a concurrency slot, not just the time Cassandra itself took to serve the request.</li>
+</ul>
+<h2>Raw Data</h2>
+<ul>
+<li><code>resident-open-loop</code>: raw latte JSON report at <code>reports/raw/resident-open-loop.json</code>, disk usage snapshot at <code>reports/raw/resident-open-loop.disk-usage.txt</code>.</li>
+<li><code>disk-bound-open-loop</code>: raw latte JSON report at <code>reports/raw/disk-bound-open-loop.json</code>, disk usage snapshot at <code>reports/raw/disk-bound-open-loop.disk-usage.txt</code>.</li>
+</ul>
+<p>Every number in this report can be traced back to these committed raw files.</p>
+<h2>External Tool Claims</h2>
+<p>This report does not repeat or endorse any performance claims that latte makes about itself in its own documentation (for example, comparisons against other benchmarking tools). If such a claim is ever quoted here, it must be explicitly labeled as latte's own, <strong>unverified by this repository</strong>, claim — never presented as something this repository measured.</p>
+</body>
+</html>
