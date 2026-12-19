@@ -41,43 +41,43 @@
 <p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset size (via <code>du -sb</code> on the Cassandra data volume, an exact byte count) divided by the configured container <code>mem_limit</code>.</p>
 <table>
 <tr><th>Scenario</th><th>mem_limit (bytes)</th><th>Measured on-disk dataset size (bytes)</th><th>dataset size / mem_limit ratio</th></tr>
-<tr><td><code>resident</code></td><td>2147483648 (2048.0 MiB)</td><td>277017905 (264.2 MiB)</td><td>0.1290</td></tr>
-<tr><td><code>disk-bound</code></td><td>2147483648 (2048.0 MiB)</td><td>3093564044 (2950.3 MiB)</td><td>1.4406</td></tr>
+<tr><td><code>resident</code></td><td>2147483648 (2048.0 MiB)</td><td>276635668 (263.8 MiB)</td><td>0.1288</td></tr>
+<tr><td><code>disk-bound</code></td><td>2147483648 (2048.0 MiB)</td><td>3143180679 (2997.6 MiB)</td><td>1.4637</td></tr>
 </table>
 <h2>Latency Distribution</h2>
 <p>Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported alongside the request count and measured run duration for that run. The mean is included for context only and is never reported without these percentiles.</p>
 <table>
 <tr><th>Scenario</th><th>Request count</th><th>Run duration (measured, s)</th><th>mean (ms)</th><th>p50 (ms)</th><th>p90 (ms)</th><th>p99 (ms)</th><th>p99.9 (ms)</th><th>max (ms)</th></tr>
-<tr><td><code>resident</code></td><td>2950346</td><td>30.002</td><td>1.253</td><td>1.182</td><td>1.649</td><td>3.525</td><td>11.837</td><td>146.276</td></tr>
-<tr><td><code>disk-bound</code></td><td>701099</td><td>30.002</td><td>5.372</td><td>4.964</td><td>7.827</td><td>13.255</td><td>27.230</td><td>344.719</td></tr>
+<tr><td><code>resident</code></td><td>2819721</td><td>30.002</td><td>1.312</td><td>1.234</td><td>1.762</td><td>3.566</td><td>11.780</td><td>328.204</td></tr>
+<tr><td><code>disk-bound</code></td><td>753461</td><td>30.007</td><td>5.000</td><td>4.608</td><td>7.148</td><td>13.410</td><td>29.999</td><td>118.620</td></tr>
 </table>
 <h3>Delta per Percentile (resident vs disk-bound)</h3>
 <table>
 <tr><th>Percentile</th><th>resident (ms)</th><th>disk-bound (ms)</th><th>Difference (ms)</th><th>Ratio (disk-bound/resident)</th></tr>
-<tr><td>p50</td><td>1.182</td><td>4.964</td><td>+3.783</td><td>4.20x</td></tr>
-<tr><td>p90</td><td>1.649</td><td>7.827</td><td>+6.179</td><td>4.75x</td></tr>
-<tr><td>p99</td><td>3.525</td><td>13.255</td><td>+9.730</td><td>3.76x</td></tr>
-<tr><td>p99.9</td><td>11.837</td><td>27.230</td><td>+15.393</td><td>2.30x</td></tr>
-<tr><td>max</td><td>146.276</td><td>344.719</td><td>+198.443</td><td>2.36x</td></tr>
+<tr><td>p50</td><td>1.234</td><td>4.608</td><td>+3.374</td><td>3.73x</td></tr>
+<tr><td>p90</td><td>1.762</td><td>7.148</td><td>+5.385</td><td>4.06x</td></tr>
+<tr><td>p99</td><td>3.566</td><td>13.410</td><td>+9.845</td><td>3.76x</td></tr>
+<tr><td>p99.9</td><td>11.780</td><td>29.999</td><td>+18.219</td><td>2.55x</td></tr>
+<tr><td>max</td><td>328.204</td><td>118.620</td><td>-209.584</td><td>0.36x</td></tr>
 </table>
 <h2>Percentile Comparison Chart</h2>
 <p>Bars use a log<sub>10</sub> scale on the vertical axis (latency in ms) so that both scenarios remain visible on the same chart; exact values are in the table above.</p>
 <svg viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Percentile latency comparison, log scale">
 <line x1="50" y1="280" x2="630" y2="280" stroke="currentColor" opacity="0.5" />
-<rect x="67.4" y="272.6" width="40.6" height="7.4" fill="#4a7fd6"><title>resident p50: 1.182 ms</title></rect>
-<rect x="112.0" y="208.7" width="40.6" height="71.3" fill="#d6734a"><title>disk-bound p50: 4.964 ms</title></rect>
+<rect x="67.4" y="270.6" width="40.6" height="9.4" fill="#4a7fd6"><title>resident p50: 1.234 ms</title></rect>
+<rect x="112.0" y="211.4" width="40.6" height="68.6" fill="#d6734a"><title>disk-bound p50: 4.608 ms</title></rect>
 <text x="108.0" y="296.0" font-size="12" text-anchor="middle">p50</text>
-<rect x="183.4" y="257.8" width="40.6" height="22.2" fill="#4a7fd6"><title>resident p90: 1.649 ms</title></rect>
-<rect x="228.0" y="188.4" width="40.6" height="91.6" fill="#d6734a"><title>disk-bound p90: 7.827 ms</title></rect>
+<rect x="183.4" y="254.6" width="40.6" height="25.4" fill="#4a7fd6"><title>resident p90: 1.762 ms</title></rect>
+<rect x="228.0" y="191.7" width="40.6" height="88.3" fill="#d6734a"><title>disk-bound p90: 7.148 ms</title></rect>
 <text x="224.0" y="296.0" font-size="12" text-anchor="middle">p90</text>
-<rect x="299.4" y="223.9" width="40.6" height="56.1" fill="#4a7fd6"><title>resident p99: 3.525 ms</title></rect>
-<rect x="344.0" y="165.0" width="40.6" height="115.0" fill="#d6734a"><title>disk-bound p99: 13.255 ms</title></rect>
+<rect x="299.4" y="222.9" width="40.6" height="57.1" fill="#4a7fd6"><title>resident p99: 3.566 ms</title></rect>
+<rect x="344.0" y="163.5" width="40.6" height="116.5" fill="#d6734a"><title>disk-bound p99: 13.410 ms</title></rect>
 <text x="340.0" y="296.0" font-size="12" text-anchor="middle">p99</text>
-<rect x="415.4" y="170.0" width="40.6" height="110.0" fill="#4a7fd6"><title>resident p99.9: 11.837 ms</title></rect>
-<rect x="460.0" y="133.0" width="40.6" height="147.0" fill="#d6734a"><title>disk-bound p99.9: 27.230 ms</title></rect>
+<rect x="415.4" y="169.3" width="40.6" height="110.7" fill="#4a7fd6"><title>resident p99.9: 11.780 ms</title></rect>
+<rect x="460.0" y="127.4" width="40.6" height="152.6" fill="#d6734a"><title>disk-bound p99.9: 29.999 ms</title></rect>
 <text x="456.0" y="296.0" font-size="12" text-anchor="middle">p99.9</text>
-<rect x="531.4" y="58.1" width="40.6" height="221.9" fill="#4a7fd6"><title>resident max: 146.276 ms</title></rect>
-<rect x="576.0" y="20.0" width="40.6" height="260.0" fill="#d6734a"><title>disk-bound max: 344.719 ms</title></rect>
+<rect x="531.4" y="20.0" width="40.6" height="260.0" fill="#4a7fd6"><title>resident max: 328.204 ms</title></rect>
+<rect x="576.0" y="65.7" width="40.6" height="214.3" fill="#d6734a"><title>disk-bound max: 118.620 ms</title></rect>
 <text x="572.0" y="296.0" font-size="12" text-anchor="middle">max</text>
 </svg>
 <div class="chart-legend">

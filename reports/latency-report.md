@@ -29,8 +29,8 @@ The ratio below is a measured number, not an assertion: it is the actual on-disk
 
 | Scenario | mem_limit (bytes) | Measured on-disk dataset size (bytes) | dataset size / mem_limit ratio |
 |---|---|---|---|
-| `resident` | 2147483648 (2048.0 MiB) | 277017905 (264.2 MiB) | 0.1290 |
-| `disk-bound` | 2147483648 (2048.0 MiB) | 3093564044 (2950.3 MiB) | 1.4406 |
+| `resident` | 2147483648 (2048.0 MiB) | 276635668 (263.8 MiB) | 0.1288 |
+| `disk-bound` | 2147483648 (2048.0 MiB) | 3143180679 (2997.6 MiB) | 1.4637 |
 
 ## Latency Distribution
 
@@ -38,18 +38,18 @@ Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported
 
 | Scenario | Request count | Run duration (measured, s) | mean (ms) | p50 (ms) | p90 (ms) | p99 (ms) | p99.9 (ms) | max (ms) |
 |---|---|---|---|---|---|---|---|---|
-| `resident` | 2950346 | 30.002 | 1.253 | 1.182 | 1.649 | 3.525 | 11.837 | 146.276 |
-| `disk-bound` | 701099 | 30.002 | 5.372 | 4.964 | 7.827 | 13.255 | 27.230 | 344.719 |
+| `resident` | 2819721 | 30.002 | 1.312 | 1.234 | 1.762 | 3.566 | 11.780 | 328.204 |
+| `disk-bound` | 753461 | 30.007 | 5.000 | 4.608 | 7.148 | 13.410 | 29.999 | 118.620 |
 
 ### Delta per Percentile (resident vs disk-bound)
 
 | Percentile | `resident` (ms) | `disk-bound` (ms) | Difference (ms) | Ratio (`disk-bound`/`resident`) |
 |---|---|---|---|---|
-| p50 | 1.182 | 4.964 | +3.783 | 4.20x |
-| p90 | 1.649 | 7.827 | +6.179 | 4.75x |
-| p99 | 3.525 | 13.255 | +9.730 | 3.76x |
-| p99.9 | 11.837 | 27.230 | +15.393 | 2.30x |
-| max | 146.276 | 344.719 | +198.443 | 2.36x |
+| p50 | 1.234 | 4.608 | +3.374 | 3.73x |
+| p90 | 1.762 | 7.148 | +5.385 | 4.06x |
+| p99 | 3.566 | 13.410 | +9.845 | 3.76x |
+| p99.9 | 11.780 | 29.999 | +18.219 | 2.55x |
+| max | 328.204 | 118.620 | -209.584 | 0.36x |
 
 ## Reproduction
 

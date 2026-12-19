@@ -89,6 +89,17 @@ if [[ -n "$RATE" ]]; then
 fi
 
 echo "== [$SCENARIO] running measured workload (warmup=$WARMUP duration=$DURATION, concurrency=$CONCURRENCY, $RATE_DESC) =="
+
+# Snapshot the Cassandra container's own cgroup CPU/block-I/O counters immediately
+# before and after the measured run, so the latency difference between scenarios can
+# be attributed to an actual bottleneck (real disk reads vs CPU time vs CPU throttling)
+# instead of only inferred from the disk-usage/mem-limit ratio. cgroup v2 only; if the
+# host uses cgroup v1 (no /sys/fs/cgroup/cpu.stat or io.stat in the container), this
+# degrades to an empty/missing snapshot file rather than failing the whole run.
+docker compose exec -T cassandra sh -c \
+  'cat /sys/fs/cgroup/cpu.stat 2>/dev/null; echo ---; cat /sys/fs/cgroup/io.stat 2>/dev/null' \
+  > "reports/raw/${SCENARIO}.cgroup-before.txt" || true
+
 docker compose run --rm latte run /workloads/latency.rn cassandra \
   -P rows="$ROWS" -P blob_size="$BLOB_SIZE" \
   -c "$CONNECTIONS" -t "$THREADS" -p "$CONCURRENCY" \
@@ -96,6 +107,10 @@ docker compose run --rm latte run /workloads/latency.rn cassandra \
   "${RATE_ARGS[@]}" \
   --tag "scenario=$SCENARIO" \
   -o "/reports/${SCENARIO}.json"
+
+docker compose exec -T cassandra sh -c \
+  'cat /sys/fs/cgroup/cpu.stat 2>/dev/null; echo ---; cat /sys/fs/cgroup/io.stat 2>/dev/null' \
+  > "reports/raw/${SCENARIO}.cgroup-after.txt" || true
 
 echo "== [$SCENARIO] tearing down =="
 docker compose down -v
