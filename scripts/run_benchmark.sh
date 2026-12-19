@@ -3,17 +3,25 @@
 # tear down any previous environment -> fresh volume -> schema -> load -> measure on-disk
 # size -> run the latency-measured workload -> tear down.
 #
-# Usage: run_benchmark.sh <scenario-name> <rows> <blob_size> [duration] [warmup]
+# Usage: run_benchmark.sh <scenario-name> <rows> <blob_size> [duration] [warmup] [rate]
 #
 # `blob_size` must be the same for both scenario invocations you run, so that total
 # dataset size is the only thing that differs between scenarios (vary `rows` instead).
+#
+# `rate`, if given, is a requests/sec cap passed to latte as `-r <rate>`: this switches
+# the measured run from closed-loop (fixed concurrency, no arrival-rate cap -- see
+# docs/DOD.md item 5) to open-loop (requests arrive on a fixed schedule regardless of
+# how fast the server responds, so latency isn't entangled with the closed-loop
+# `throughput x mean_latency ~= concurrency` identity). Omit it to keep the existing
+# closed-loop behavior.
 set -euo pipefail
 
-SCENARIO="${1:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
-ROWS="${2:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
-BLOB_SIZE="${3:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup]}"
+SCENARIO="${1:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup] [rate]}"
+ROWS="${2:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup] [rate]}"
+BLOB_SIZE="${3:?usage: $0 <scenario-name> <rows> <blob_size> [duration] [warmup] [rate]}"
 DURATION="${4:-30s}"
 WARMUP="${5:-10s}"
+RATE="${6:-}"
 
 if ! [[ "$ROWS" =~ ^[0-9]+$ ]]; then
     echo "error: rows must be a positive integer, got: $ROWS" >&2
@@ -21,6 +29,10 @@ if ! [[ "$ROWS" =~ ^[0-9]+$ ]]; then
 fi
 if ! [[ "$BLOB_SIZE" =~ ^[0-9]+$ ]]; then
     echo "error: blob_size must be a positive integer, got: $BLOB_SIZE" >&2
+    exit 1
+fi
+if [[ -n "$RATE" ]] && ! [[ "$RATE" =~ ^[0-9]+$ ]]; then
+    echo "error: rate must be a positive integer (requests/sec), got: $RATE" >&2
     exit 1
 fi
 
@@ -69,11 +81,19 @@ echo "== [$SCENARIO] measuring actual on-disk dataset size =="
 docker compose exec -T cassandra du -sb /var/lib/cassandra/data \
   | tee "reports/raw/${SCENARIO}.disk-usage.txt"
 
-echo "== [$SCENARIO] running measured workload (warmup=$WARMUP duration=$DURATION, concurrency=$CONCURRENCY) =="
+RATE_ARGS=()
+RATE_DESC="no rate limit (closed-loop)"
+if [[ -n "$RATE" ]]; then
+    RATE_ARGS=(-r "$RATE")
+    RATE_DESC="rate=${RATE} req/s (open-loop)"
+fi
+
+echo "== [$SCENARIO] running measured workload (warmup=$WARMUP duration=$DURATION, concurrency=$CONCURRENCY, $RATE_DESC) =="
 docker compose run --rm latte run /workloads/latency.rn cassandra \
   -P rows="$ROWS" -P blob_size="$BLOB_SIZE" \
   -c "$CONNECTIONS" -t "$THREADS" -p "$CONCURRENCY" \
   -w "$WARMUP" -d "$DURATION" \
+  "${RATE_ARGS[@]}" \
   --tag "scenario=$SCENARIO" \
   -o "/reports/${SCENARIO}.json"
 
