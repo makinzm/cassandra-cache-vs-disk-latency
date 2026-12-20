@@ -1,0 +1,1 @@
+3095169764	/var/lib/cassandra/data

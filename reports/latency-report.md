@@ -13,7 +13,7 @@ This is a single-variable comparison: the only thing that differs between `resid
 | Workload script and query shape | `/workloads/latency.rn` (both scenarios) |
 | Cassandra JVM heap size (`MAX_HEAP_SIZE`) | `768M` (both scenarios, see `docker-compose.yml`) |
 | Client concurrency / connection count | 128 in-flight requests (1 thread(s) x 1 connection(s), `LocalQuorum` consistency), identical for both scenarios |
-| Run duration (configured) | 30s measured, 10s warmup (both scenarios) |
+| Run duration (configured) | 10s measured, 5s warmup (both scenarios) |
 | Compaction state | forced to a settled state via `nodetool compact` after loading, before the measured run starts (both scenarios) |
 
 The one variable that differs between the two runs:
@@ -29,8 +29,8 @@ The ratio below is a measured number, not an assertion: it is the actual on-disk
 
 | Scenario | mem_limit (bytes) | Measured on-disk dataset size (bytes) | dataset size / mem_limit ratio |
 |---|---|---|---|
-| `resident` | 2147483648 (2048.0 MiB) | 276635668 (263.8 MiB) | 0.1288 |
-| `disk-bound` | 2147483648 (2048.0 MiB) | 3143180679 (2997.6 MiB) | 1.4637 |
+| `resident` | 2147483648 (2048.0 MiB) | 276787083 (264.0 MiB) | 0.1289 |
+| `disk-bound` | 2147483648 (2048.0 MiB) | 3098384457 (2954.8 MiB) | 1.4428 |
 
 ## Latency Distribution
 
@@ -38,18 +38,18 @@ Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported
 
 | Scenario | Request count | Run duration (measured, s) | mean (ms) | p50 (ms) | p90 (ms) | p99 (ms) | p99.9 (ms) | max (ms) |
 |---|---|---|---|---|---|---|---|---|
-| `resident` | 2819721 | 30.002 | 1.312 | 1.234 | 1.762 | 3.566 | 11.780 | 328.204 |
-| `disk-bound` | 753461 | 30.007 | 5.000 | 4.608 | 7.148 | 13.410 | 29.999 | 118.620 |
+| `resident` | 710935 | 10.004 | 1.728 | 1.513 | 2.556 | 6.050 | 11.403 | 46.268 |
+| `disk-bound` | 757041 | 30.003 | 4.967 | 4.542 | 7.139 | 13.836 | 27.853 | 374.079 |
 
 ### Delta per Percentile (resident vs disk-bound)
 
 | Percentile | `resident` (ms) | `disk-bound` (ms) | Difference (ms) | Ratio (`disk-bound`/`resident`) |
 |---|---|---|---|---|
-| p50 | 1.234 | 4.608 | +3.374 | 3.73x |
-| p90 | 1.762 | 7.148 | +5.385 | 4.06x |
-| p99 | 3.566 | 13.410 | +9.845 | 3.76x |
-| p99.9 | 11.780 | 29.999 | +18.219 | 2.55x |
-| max | 328.204 | 118.620 | -209.584 | 0.36x |
+| p50 | 1.513 | 4.542 | +3.029 | 3.00x |
+| p90 | 2.556 | 7.139 | +4.583 | 2.79x |
+| p99 | 6.050 | 13.836 | +7.786 | 2.29x |
+| p99.9 | 11.403 | 27.853 | +16.450 | 2.44x |
+| max | 46.268 | 374.079 | +327.811 | 8.08x |
 
 ## Reproduction
 
@@ -57,7 +57,7 @@ These numbers can be regenerated from a clean checkout with latte pinned to vers
 
 ```bash
 git clone <this repository> && cd cassandra-cache-vs-disk-latency
-./scripts/run_benchmark.sh resident 150000 2048 30s 10s
+./scripts/run_benchmark.sh resident 150000 2048 10s 5s
 ./scripts/run_benchmark.sh disk-bound 1500000 2048 30s 10s
 report-gen --mem-limit-bytes 2147483648 --out-dir reports \
   resident reports/raw/resident.json reports/raw/resident.disk-usage.txt \
@@ -67,7 +67,7 @@ report-gen --mem-limit-bytes 2147483648 --out-dir reports \
 - Workload file: `/workloads/latency.rn` (`workloads/latency.rn` in this repository).
 - Parameters: `rows` and `blob_size` as listed in [Experiment Design](#experiment-design).
 - Client concurrency: `-c 1 -t 1 -p 128` (connections, threads, in-flight requests), hard-coded identically for both scenarios inside `scripts/run_benchmark.sh`, not passed on this command line.
-- Warmup / measured duration: 10s / 30s (both scenarios).
+- Warmup / measured duration: 5s / 10s (both scenarios).
 
 ## Scope and Limitations
 
