@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Computes latency, CPU, and disk-I/O statistics from the raw files
 `run_benchmark.sh` writes under `reports/raw/`: the latte JSON report, the
-cgroup before/after snapshots, and the per-container `docker-stats` samples.
+Cassandra cgroup before/after snapshots, latte's own cgroup samples, and
+the per-container `docker-stats` samples (for everything else).
 
 Usage: analyze_cgroup_stats.py <scenario-prefix> <rep-count>
 
 Example: analyze_cgroup_stats.py resident-rep 10
 reads reports/raw/resident-rep1.json .. reports/raw/resident-rep10.json
-(and the matching .cgroup-before.txt/.cgroup-after.txt/.docker-stats.txt).
+(and the matching .cgroup-before.txt/.cgroup-after.txt/.docker-stats.txt/
+.latte-cgroup-samples.txt).
 """
 
 import json
@@ -61,10 +63,13 @@ def load_cgroup_delta(scenario):
 
 
 def load_docker_stats(scenario):
+    """Only cassandra's and unrelated containers' CPU%, for cross-checking and
+    background-noise visibility. latte's own CPU comes from load_latte_cgroup_samples
+    instead (precise cgroup counters, not docker stats' estimated percentage)."""
     path = RAW / f"{scenario}.docker-stats.txt"
     if not path.exists():
         return {}
-    cassandra, latte, other = [], [], []
+    cassandra, other = [], []
     for block in path.read_text().split("---"):
         if not block.strip():
             continue
@@ -80,20 +85,50 @@ def load_docker_stats(scenario):
                 continue
             if "cassandra" in name:
                 cassandra.append(cpu)
-            elif "latte-run" in name:
-                latte.append(cpu)
-            else:
+            elif "latte-run" not in name:
                 other_total += cpu
         if other_total > 0:
             other.append(other_total)
     out = {}
     if cassandra:
         out["cassandra_cpu_pct_livesample"] = statistics.mean(cassandra)
-    if latte:
-        out["latte_cpu_pct"] = statistics.mean(latte)
     if other:
         out["other_containers_cpu_pct"] = statistics.mean(other)
     return out
+
+
+def load_latte_cgroup_samples(scenario):
+    """latte's own CPU time, from its own cgroup cpu.stat sampled every 1s (not a true
+    before/after snapshot -- the container is ephemeral and --rm-removed on exit, so
+    this is (last sample - first sample), undercounting by up to ~1s of sampling
+    granularity at each end)."""
+    path = RAW / f"{scenario}.latte-cgroup-samples.txt"
+    if not path.exists():
+        return {}
+    samples = []
+    for block in path.read_text().split("---"):
+        if not block.strip():
+            continue
+        lines = block.strip().splitlines()
+        try:
+            ts = float(lines[0])
+        except ValueError:
+            continue
+        usage = next(
+            (int(line.split()[1]) for line in lines[1:] if line.startswith("usage_usec")),
+            None,
+        )
+        if usage is not None:
+            samples.append((ts, usage))
+    if len(samples) < 2:
+        return {}
+    samples.sort()
+    (t0, u0), (t1, u1) = samples[0], samples[-1]
+    return {
+        "latte_cpu_sec": (u1 - u0) / 1e6,
+        "latte_sample_window_sec": t1 - t0,
+        "latte_sample_count": len(samples),
+    }
 
 
 def summarize(label, values):
@@ -116,12 +151,14 @@ def main():
         row.update(load_latte(name))
         row.update(load_cgroup_delta(name))
         row.update(load_docker_stats(name))
+        row.update(load_latte_cgroup_samples(name))
         rows.append(row)
 
     metrics = [
         "mean_ms", "p50_ms", "p90_ms", "p99_ms", "p99.9_ms", "max_ms",
         "request_count", "cassandra_cpu_sec", "disk_rbytes",
-        "cassandra_cpu_pct_livesample", "latte_cpu_pct", "other_containers_cpu_pct",
+        "cassandra_cpu_pct_livesample", "other_containers_cpu_pct",
+        "latte_cpu_sec", "latte_sample_window_sec", "latte_sample_count",
     ]
     for metric in metrics:
         vals = [r[metric] for r in rows if metric in r]

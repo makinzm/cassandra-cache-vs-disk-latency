@@ -1,6 +1,6 @@
-usage_usec 64205794
-user_usec 55967310
-system_usec 8238484
+usage_usec 69334843
+user_usec 60839978
+system_usec 8494864
 core_sched.force_idle_usec 0
 nr_periods 0
 nr_throttled 0
@@ -8,4 +8,4 @@ throttled_usec 0
 nr_bursts 0
 burst_usec 0
 ---
-253:16 rbytes=6075199488 wbytes=11678015488 rios=31913 wios=17672 dbytes=0 dios=0
+253:16 rbytes=5783527424 wbytes=11666407424 rios=30096 wios=17603 dbytes=0 dios=0
