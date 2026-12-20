@@ -41,43 +41,43 @@
 <p>The ratio below is a measured number, not an assertion: it is the actual on-disk dataset size (via <code>du -sb</code> on the Cassandra data volume, an exact byte count) divided by the configured container <code>mem_limit</code>.</p>
 <table>
 <tr><th>Scenario</th><th>mem_limit (bytes)</th><th>Measured on-disk dataset size (bytes)</th><th>dataset size / mem_limit ratio</th></tr>
-<tr><td><code>resident-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>277123322 (264.3 MiB)</td><td>0.1290</td></tr>
-<tr><td><code>disk-bound-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>3143428350 (2997.8 MiB)</td><td>1.4638</td></tr>
+<tr><td><code>resident-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>276377961 (263.6 MiB)</td><td>0.1287</td></tr>
+<tr><td><code>disk-bound-open-loop</code></td><td>2147483648 (2048.0 MiB)</td><td>3093831809 (2950.5 MiB)</td><td>1.4407</td></tr>
 </table>
 <h2>Latency Distribution</h2>
 <p>Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported alongside the request count and measured run duration for that run. The mean is included for context only and is never reported without these percentiles.</p>
 <table>
 <tr><th>Scenario</th><th>Request count</th><th>Run duration (measured, s)</th><th>mean (ms)</th><th>p50 (ms)</th><th>p90 (ms)</th><th>p99 (ms)</th><th>p99.9 (ms)</th><th>max (ms)</th></tr>
-<tr><td><code>resident-open-loop</code></td><td>149921</td><td>30.001</td><td>0.148</td><td>0.134</td><td>0.175</td><td>0.274</td><td>3.779</td><td>16.925</td></tr>
-<tr><td><code>disk-bound-open-loop</code></td><td>149747</td><td>30.002</td><td>0.351</td><td>0.292</td><td>0.472</td><td>1.521</td><td>6.783</td><td>15.090</td></tr>
+<tr><td><code>resident-open-loop</code></td><td>149418</td><td>30.000</td><td>0.201</td><td>0.150</td><td>0.225</td><td>1.034</td><td>6.492</td><td>75.956</td></tr>
+<tr><td><code>disk-bound-open-loop</code></td><td>149704</td><td>30.001</td><td>0.377</td><td>0.293</td><td>0.464</td><td>1.504</td><td>13.091</td><td>76.481</td></tr>
 </table>
 <h3>Delta per Percentile (resident-open-loop vs disk-bound-open-loop)</h3>
 <table>
 <tr><th>Percentile</th><th>resident-open-loop (ms)</th><th>disk-bound-open-loop (ms)</th><th>Difference (ms)</th><th>Ratio (disk-bound-open-loop/resident-open-loop)</th></tr>
-<tr><td>p50</td><td>0.134</td><td>0.292</td><td>+0.158</td><td>2.18x</td></tr>
-<tr><td>p90</td><td>0.175</td><td>0.472</td><td>+0.298</td><td>2.70x</td></tr>
-<tr><td>p99</td><td>0.274</td><td>1.521</td><td>+1.246</td><td>5.54x</td></tr>
-<tr><td>p99.9</td><td>3.779</td><td>6.783</td><td>+3.004</td><td>1.80x</td></tr>
-<tr><td>max</td><td>16.925</td><td>15.090</td><td>-1.835</td><td>0.89x</td></tr>
+<tr><td>p50</td><td>0.150</td><td>0.293</td><td>+0.143</td><td>1.96x</td></tr>
+<tr><td>p90</td><td>0.225</td><td>0.464</td><td>+0.239</td><td>2.06x</td></tr>
+<tr><td>p99</td><td>1.034</td><td>1.504</td><td>+0.470</td><td>1.45x</td></tr>
+<tr><td>p99.9</td><td>6.492</td><td>13.091</td><td>+6.599</td><td>2.02x</td></tr>
+<tr><td>max</td><td>75.956</td><td>76.481</td><td>+0.524</td><td>1.01x</td></tr>
 </table>
 <h2>Percentile Comparison Chart</h2>
 <p>Bars use a log<sub>10</sub> scale on the vertical axis (latency in ms) so that both scenarios remain visible on the same chart; exact values are in the table above.</p>
 <svg viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Percentile latency comparison, log scale">
 <line x1="50" y1="280" x2="630" y2="280" stroke="currentColor" opacity="0.5" />
-<rect x="67.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p50: 0.134 ms</title></rect>
-<rect x="112.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p50: 0.292 ms</title></rect>
+<rect x="67.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p50: 0.150 ms</title></rect>
+<rect x="112.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p50: 0.293 ms</title></rect>
 <text x="108.0" y="296.0" font-size="12" text-anchor="middle">p50</text>
-<rect x="183.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p90: 0.175 ms</title></rect>
-<rect x="228.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p90: 0.472 ms</title></rect>
+<rect x="183.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p90: 0.225 ms</title></rect>
+<rect x="228.0" y="280.0" width="40.6" height="0.0" fill="#d6734a"><title>disk-bound-open-loop p90: 0.464 ms</title></rect>
 <text x="224.0" y="296.0" font-size="12" text-anchor="middle">p90</text>
-<rect x="299.4" y="280.0" width="40.6" height="0.0" fill="#4a7fd6"><title>resident-open-loop p99: 0.274 ms</title></rect>
-<rect x="344.0" y="241.5" width="40.6" height="38.5" fill="#d6734a"><title>disk-bound-open-loop p99: 1.521 ms</title></rect>
+<rect x="299.4" y="278.0" width="40.6" height="2.0" fill="#4a7fd6"><title>resident-open-loop p99: 1.034 ms</title></rect>
+<rect x="344.0" y="255.5" width="40.6" height="24.5" fill="#d6734a"><title>disk-bound-open-loop p99: 1.504 ms</title></rect>
 <text x="340.0" y="296.0" font-size="12" text-anchor="middle">p99</text>
-<rect x="415.4" y="157.8" width="40.6" height="122.2" fill="#4a7fd6"><title>resident-open-loop p99.9: 3.779 ms</title></rect>
-<rect x="460.0" y="104.0" width="40.6" height="176.0" fill="#d6734a"><title>disk-bound-open-loop p99.9: 6.783 ms</title></rect>
+<rect x="415.4" y="167.9" width="40.6" height="112.1" fill="#4a7fd6"><title>resident-open-loop p99.9: 6.492 ms</title></rect>
+<rect x="460.0" y="125.8" width="40.6" height="154.2" fill="#d6734a"><title>disk-bound-open-loop p99.9: 13.091 ms</title></rect>
 <text x="456.0" y="296.0" font-size="12" text-anchor="middle">p99.9</text>
-<rect x="531.4" y="20.0" width="40.6" height="260.0" fill="#4a7fd6"><title>resident-open-loop max: 16.925 ms</title></rect>
-<rect x="576.0" y="30.5" width="40.6" height="249.5" fill="#d6734a"><title>disk-bound-open-loop max: 15.090 ms</title></rect>
+<rect x="531.4" y="20.4" width="40.6" height="259.6" fill="#4a7fd6"><title>resident-open-loop max: 75.956 ms</title></rect>
+<rect x="576.0" y="20.0" width="40.6" height="260.0" fill="#d6734a"><title>disk-bound-open-loop max: 76.481 ms</title></rect>
 <text x="572.0" y="296.0" font-size="12" text-anchor="middle">max</text>
 </svg>
 <div class="chart-legend">

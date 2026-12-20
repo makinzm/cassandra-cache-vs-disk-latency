@@ -29,8 +29,8 @@ The ratio below is a measured number, not an assertion: it is the actual on-disk
 
 | Scenario | mem_limit (bytes) | Measured on-disk dataset size (bytes) | dataset size / mem_limit ratio |
 |---|---|---|---|
-| `resident-open-loop` | 2147483648 (2048.0 MiB) | 277123322 (264.3 MiB) | 0.1290 |
-| `disk-bound-open-loop` | 2147483648 (2048.0 MiB) | 3143428350 (2997.8 MiB) | 1.4638 |
+| `resident-open-loop` | 2147483648 (2048.0 MiB) | 276377961 (263.6 MiB) | 0.1287 |
+| `disk-bound-open-loop` | 2147483648 (2048.0 MiB) | 3093831809 (2950.5 MiB) | 1.4407 |
 
 ## Latency Distribution
 
@@ -38,18 +38,18 @@ Every latency number below is a percentile (p50, p90, p99, p99.9, max), reported
 
 | Scenario | Request count | Run duration (measured, s) | mean (ms) | p50 (ms) | p90 (ms) | p99 (ms) | p99.9 (ms) | max (ms) |
 |---|---|---|---|---|---|---|---|---|
-| `resident-open-loop` | 149921 | 30.001 | 0.148 | 0.134 | 0.175 | 0.274 | 3.779 | 16.925 |
-| `disk-bound-open-loop` | 149747 | 30.002 | 0.351 | 0.292 | 0.472 | 1.521 | 6.783 | 15.090 |
+| `resident-open-loop` | 149418 | 30.000 | 0.201 | 0.150 | 0.225 | 1.034 | 6.492 | 75.956 |
+| `disk-bound-open-loop` | 149704 | 30.001 | 0.377 | 0.293 | 0.464 | 1.504 | 13.091 | 76.481 |
 
 ### Delta per Percentile (resident-open-loop vs disk-bound-open-loop)
 
 | Percentile | `resident-open-loop` (ms) | `disk-bound-open-loop` (ms) | Difference (ms) | Ratio (`disk-bound-open-loop`/`resident-open-loop`) |
 |---|---|---|---|---|
-| p50 | 0.134 | 0.292 | +0.158 | 2.18x |
-| p90 | 0.175 | 0.472 | +0.298 | 2.70x |
-| p99 | 0.274 | 1.521 | +1.246 | 5.54x |
-| p99.9 | 3.779 | 6.783 | +3.004 | 1.80x |
-| max | 16.925 | 15.090 | -1.835 | 0.89x |
+| p50 | 0.150 | 0.293 | +0.143 | 1.96x |
+| p90 | 0.225 | 0.464 | +0.239 | 2.06x |
+| p99 | 1.034 | 1.504 | +0.470 | 1.45x |
+| p99.9 | 6.492 | 13.091 | +6.599 | 2.02x |
+| max | 75.956 | 76.481 | +0.524 | 1.01x |
 
 ## Reproduction
 
