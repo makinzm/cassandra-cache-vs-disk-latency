@@ -1,0 +1,44 @@
+diff-db-latency-cassandra-1	183.39%	1.425GiB / 2GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_37	0.28%	31.44MiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_30	0.00%	284KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_30	0.00%	280KiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_30	0.00%	272KiB / 3.824GiB
+grafana	0.12%	117.5MiB / 3.824GiB
+claude-code-monitoring-guide-otel-collector-1	0.16%	81.82MiB / 3.824GiB
+prometheus	0.00%	59.99MiB / 3.824GiB
+claude-code-monitoring-guide-loki-1	0.18%	100.5MiB / 3.824GiB
+diff-db-latency-latte-run-7f9915a0fa3b	10.10%	32.55MiB / 3.824GiB
+---
+diff-db-latency-latte-run-7f9915a0fa3b	19.81%	40.29MiB / 3.824GiB
+diff-db-latency-cassandra-1	176.12%	1.459GiB / 2GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_37	0.17%	31.44MiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_30	0.00%	284KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_30	0.00%	280KiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_30	0.00%	272KiB / 3.824GiB
+grafana	0.07%	117.5MiB / 3.824GiB
+claude-code-monitoring-guide-otel-collector-1	0.02%	81.85MiB / 3.824GiB
+prometheus	0.00%	59.99MiB / 3.824GiB
+claude-code-monitoring-guide-loki-1	0.17%	100.5MiB / 3.824GiB
+---
+diff-db-latency-latte-run-7f9915a0fa3b	24.15%	40.7MiB / 3.824GiB
+diff-db-latency-cassandra-1	167.86%	1.469GiB / 2GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_37	0.17%	31.44MiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_30	0.00%	284KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_30	0.00%	280KiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_30	0.00%	272KiB / 3.824GiB
+grafana	0.07%	117.6MiB / 3.824GiB
+claude-code-monitoring-guide-otel-collector-1	0.02%	81.85MiB / 3.824GiB
+prometheus	0.00%	59.99MiB / 3.824GiB
+claude-code-monitoring-guide-loki-1	0.17%	100.5MiB / 3.824GiB
+---
+diff-db-latency-latte-run-7f9915a0fa3b	33.09%	42.67MiB / 3.824GiB
+diff-db-latency-cassandra-1	158.05%	1.462GiB / 2GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_37	0.17%	31.44MiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_30	0.00%	284KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_30	0.00%	280KiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_30	0.00%	272KiB / 3.824GiB
+grafana	0.07%	117.6MiB / 3.824GiB
+claude-code-monitoring-guide-otel-collector-1	0.02%	81.86MiB / 3.824GiB
+prometheus	0.00%	59.99MiB / 3.824GiB
+claude-code-monitoring-guide-loki-1	0.17%	100.5MiB / 3.824GiB
+---

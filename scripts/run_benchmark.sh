@@ -100,6 +100,21 @@ docker compose exec -T cassandra sh -c \
   'cat /sys/fs/cgroup/cpu.stat 2>/dev/null; echo ---; cat /sys/fs/cgroup/io.stat 2>/dev/null' \
   > "reports/raw/${SCENARIO}.cgroup-before.txt" || true
 
+# The `latte` client container and the `cassandra` container share the same host/VM's
+# CPUs -- Cassandra's own cgroup counters (above) can't tell you whether the client
+# itself is competing for that same CPU budget. Poll `docker stats` for every running
+# container every 2s during the measured run (not just Cassandra's cgroup) so that's a
+# measured fact instead of a guess.
+: > "reports/raw/${SCENARIO}.docker-stats.txt"
+(
+  while true; do
+    { docker stats --no-stream --format '{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}' 2>/dev/null || true; \
+      echo "---"; } >> "reports/raw/${SCENARIO}.docker-stats.txt"
+    sleep 2
+  done
+) &
+STATS_PID=$!
+
 docker compose run --rm latte run /workloads/latency.rn cassandra \
   -P rows="$ROWS" -P blob_size="$BLOB_SIZE" \
   -c "$CONNECTIONS" -t "$THREADS" -p "$CONCURRENCY" \
@@ -107,6 +122,9 @@ docker compose run --rm latte run /workloads/latency.rn cassandra \
   "${RATE_ARGS[@]}" \
   --tag "scenario=$SCENARIO" \
   -o "/reports/${SCENARIO}.json"
+
+kill "$STATS_PID" 2>/dev/null || true
+wait "$STATS_PID" 2>/dev/null || true
 
 docker compose exec -T cassandra sh -c \
   'cat /sys/fs/cgroup/cpu.stat 2>/dev/null; echo ---; cat /sys/fs/cgroup/io.stat 2>/dev/null' \
