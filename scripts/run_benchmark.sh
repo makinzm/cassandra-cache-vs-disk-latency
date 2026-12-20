@@ -102,15 +102,31 @@ docker compose exec -T cassandra sh -c \
 
 # The `latte` client container and the `cassandra` container share the same host/VM's
 # CPUs -- Cassandra's own cgroup counters (above) can't tell you whether the client
-# itself is competing for that same CPU budget. Poll `docker stats` for every running
-# container every 2s during the measured run (not just Cassandra's cgroup) so that's a
-# measured fact instead of a guess.
+# itself is competing for that same CPU budget. Two independent things are polled every
+# 1s during the measured run, from the host:
+#  1. `docker stats` for every running container, so unrelated background containers'
+#     CPU usage is visible too (not derived from the same source as either Cassandra's
+#     or latte's own numbers).
+#  2. `latte`'s own cgroup v2 cpu.stat, read the same precise way as Cassandra's (not
+#     via docker stats' estimated percentage), by finding its ephemeral container ID
+#     each tick and `docker exec`-ing it directly. This is NOT a true before/after
+#     snapshot like Cassandra's -- the container is short-lived and `--rm`-removed on
+#     exit, so there's no way to exec into it exactly before it starts or after it
+#     exits from outside. latte's CPU-seconds is instead computed as (last sample's
+#     usage_usec - first sample's usage_usec), which undercounts by up to ~1s of
+#     sampling granularity at each end.
 : > "reports/raw/${SCENARIO}.docker-stats.txt"
+: > "reports/raw/${SCENARIO}.latte-cgroup-samples.txt"
 (
   while true; do
     { docker stats --no-stream --format '{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}' 2>/dev/null || true; \
       echo "---"; } >> "reports/raw/${SCENARIO}.docker-stats.txt"
-    sleep 2
+    LATTE_CID="$(docker ps -q --filter "name=latte-run" 2>/dev/null | head -1)"
+    if [[ -n "$LATTE_CID" ]]; then
+      { date +%s.%N; docker exec "$LATTE_CID" sh -c 'cat /sys/fs/cgroup/cpu.stat 2>/dev/null' 2>/dev/null || true; \
+        echo "---"; } >> "reports/raw/${SCENARIO}.latte-cgroup-samples.txt"
+    fi
+    sleep 1
   done
 ) &
 STATS_PID=$!

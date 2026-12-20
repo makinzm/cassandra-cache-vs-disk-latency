@@ -1,0 +1,143 @@
+1797747344.074880000
+usage_usec 142591
+user_usec 103703
+system_usec 38888
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747347.197462000
+usage_usec 635575
+user_usec 531382
+system_usec 104192
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747350.309120000
+usage_usec 1231713
+user_usec 967847
+system_usec 263866
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747353.428004000
+usage_usec 2000304
+user_usec 1573273
+system_usec 427031
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747356.537506000
+usage_usec 2823219
+user_usec 2200777
+system_usec 622442
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747359.654123000
+usage_usec 3819247
+user_usec 2886809
+system_usec 932437
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747362.771004000
+usage_usec 4882616
+user_usec 3673478
+system_usec 1209138
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747365.907648000
+usage_usec 6030995
+user_usec 4511909
+system_usec 1519085
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747369.029608000
+usage_usec 7192270
+user_usec 5315076
+system_usec 1877193
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747372.166079000
+usage_usec 8580700
+user_usec 6256531
+system_usec 2324169
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747375.284296000
+usage_usec 9964284
+user_usec 7083983
+system_usec 2880300
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747378.405819000
+usage_usec 11597512
+user_usec 8155884
+system_usec 3441628
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---
+1797747381.516100000
+usage_usec 13106641
+user_usec 9040952
+system_usec 4065689
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+---

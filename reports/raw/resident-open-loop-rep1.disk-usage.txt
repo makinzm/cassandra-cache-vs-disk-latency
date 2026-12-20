@@ -1,0 +1,1 @@
+276967185	/var/lib/cassandra/data

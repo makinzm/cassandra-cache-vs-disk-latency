@@ -1,1 +1,1 @@
-3137880121	/var/lib/cassandra/data
+3102439240	/var/lib/cassandra/data

@@ -1,0 +1,96 @@
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.06%	61.97MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	69.20%	1.499GiB / 2GiB
+diff-db-latency-latte-run-960e2cfdf13c	10.74%	30.89MiB / 3.824GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	16.38%	31.09MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.06%	61.98MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	181.23%	1.522GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	18.42%	31.19MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.18%	61.98MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	174.82%	1.532GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	14.24%	33.65MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.05%	61.98MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	171.45%	1.532GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	5.08%	35.8MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.20%	61.98MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	60.57%	1.537GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.70%	35.5MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.11%	61.99MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	46.03%	1.53GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	5.57%	38.09MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.43%	61.98MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	62.50%	1.539GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.49%	38.46MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.04%	61.99MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	45.77%	1.537GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.61%	38.99MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.20%	62MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	44.18%	1.537GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	5.56%	40.23MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.04%	62MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	72.24%	1.525GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.13%	40.45MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.28%	62MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	45.07%	1.525GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.98%	42.85MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.07%	62MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	46.14%	1.525GiB / 2GiB
+---
+diff-db-latency-latte-run-960e2cfdf13c	4.48%	43.03MiB / 3.824GiB
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.05%	62MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	68.90%	1.524GiB / 2GiB
+---
+k8s_metrics-server_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_38	0.22%	64.03MiB / 3.824GiB
+k8s_POD_metrics-server-7bf7d58749-qh7gw_kube-system_9c5125d1-2e34-41ea-a1ad-6c333b9fd7a4_31	0.00%	280KiB / 3.824GiB
+k8s_POD_local-path-provisioner-5b5f758bcf-7fkxs_kube-system_7e2c21d0-e6c5-4cc1-b157-d52534388186_31	0.00%	276KiB / 3.824GiB
+k8s_POD_coredns-ccb96694c-b4b9c_kube-system_dcb3b9dd-93cf-415d-8831-3cb03b86b877_31	0.00%	740KiB / 3.824GiB
+diff-db-latency-cassandra-1	24.74%	1.527GiB / 2GiB
