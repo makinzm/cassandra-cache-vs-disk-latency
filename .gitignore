@@ -3,3 +3,5 @@
 Cargo.lock.bak
 .DS_Store
 reports/raw/*.log
+__pycache__/
+*.pyc
