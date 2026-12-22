@@ -35,41 +35,67 @@ reported in the latency report, but applied identically to every run.
 
 `docker-compose.yml` has no `cpus:` limit configured for the `cassandra` service (only
 `mem_limit: 2g`), confirmed by reading the file directly — so there is no cgroup CPU
-quota for the container to be throttled against in the first place. Separately,
-`docker info --format '{{.NCPU}}'` reports that the Docker Desktop VM running the
-containers is itself allocated only 2 CPUs (independent of the host machine's own core
-count), so the container's actual CPU ceiling is 2 cores, not however many cores the
-host has. CPU percentages below are expressed against that real 2-core budget unless
-stated otherwise.
+quota for the container to be throttled against in the first place.
 
-### Independent CPU measurement: Cassandra via cgroup, `latte` via its own cgroup
+### ADR: CPU percentages are expressed against the VM's real 2-core budget
 
-Cassandra's own cgroup counters, by construction, cannot tell you whether the `latte`
-client container -- which runs on the same 2-vCPU VM -- is itself consuming a chunk of
-that shared budget. Measuring the two containers from the same shared `docker stats`
-sampling call would conflate two different containers' usage into a single measurement
-method, making it harder to trust either number in isolation. `run_benchmark.sh`
-instead measures the two containers through two independent paths:
+- **Status**: Accepted, implemented in `docs/bottleneck-analysis.md`'s CPU tables.
+- **Context**: `docker info --format '{{.NCPU}}'` reports that the Docker Desktop VM
+  running the containers is itself allocated only 2 CPUs, independent of the host
+  machine's own core count. A CPU-percentage figure is meaningless without stating what
+  100% refers to.
+- **Decision Criteria**: the denominator must be the ceiling the containers can actually
+  consume against on this machine, not a number unrelated to the containers' real
+  resource envelope.
+- **Options Considered**:
+  - A. Host machine's core count. Fails the criterion: the containers cannot use cores
+    the VM was never allocated, so percentages against it would understate real
+    utilization.
+  - B. The Docker Desktop VM's allocated core count (2, per `docker info`). Matches the
+    criterion directly.
+- **Decision**: B. CPU percentages below are expressed against that real 2-core budget
+  unless stated otherwise.
+- **Consequences**: readers comparing these percentages to a different machine's CPU
+  figures must first check that machine's own VM/container core allocation, not assume
+  the host's core count.
 
-- **Cassandra**: the before/after cgroup `cpu.stat` snapshot described above, read via
-  `docker compose exec` directly against the Cassandra container's own cgroup.
-- **`latte`**: `latte run` is a short-lived (`--rm`) container, so it cannot be
-  snapshotted before/after the same way. Instead, every 1 second during the measured
-  run, the script finds `latte`'s current container ID (`docker ps -q --filter
-  "name=latte-run"`) and `docker exec`s *that specific container* to read its own
-  `/sys/fs/cgroup/cpu.stat` directly -- the same kind of kernel-level counter used for
-  Cassandra, just sampled repeatedly instead of snapshotted twice, because the container
-  doesn't live long enough to read "before" it starts. Samples are written to
-  `reports/raw/<scenario>.latte-cgroup-samples.txt`. `latte`'s CPU-seconds for the run is
-  computed as (last sample's `usage_usec` − first sample's `usage_usec`) / 1e6, which
-  undercounts by at most one ~1s sampling interval at each end of the run -- a small,
-  known bias in one direction, not an estimate derived from the same measurement as
+### ADR: Measure `latte`'s CPU independently of Cassandra's, not via a shared sampling call
+
+- **Status**: Accepted, implemented in `scripts/run_benchmark.sh`.
+- **Context**: Cassandra's own cgroup counters, by construction, cannot tell you
+  whether the `latte` client container -- which runs on the same 2-vCPU VM -- is itself
+  consuming a chunk of that shared budget.
+- **Decision Criteria** (fixed before considering options below):
+  1. Each container's CPU usage must be attributable to that container alone, not
+     blended with another container's usage into one number.
+  2. The source must be kernel-level accounting (a cgroup counter), not a derived or
+     estimated figure.
+  3. The method must work for `latte run`, a short-lived (`--rm`) container that does
+     not exist before the measured run starts, so it cannot be snapshotted before/after
+     the way Cassandra's long-lived container can.
+- **Options Considered**:
+  - A. One shared `docker stats` sampling loop covering both containers. Fails
+    Criterion 1: it reports both containers' usage from a single sampling mechanism,
+    making it harder to trust either number in isolation if the two ever diverge in
+    sampling behavior.
+  - B. Two independent measurement paths -- Cassandra via its own before/after cgroup
+    `cpu.stat` snapshot (as described above), and `latte` via repeated 1-second reads of
+    its *own* `/sys/fs/cgroup/cpu.stat`, found via `docker ps -q --filter
+    "name=latte-run"` and read with `docker exec` against that specific container.
+    Satisfies all three criteria.
+- **Decision**: B. `run_benchmark.sh` implements this: Cassandra's CPU-seconds come from
+  its own before/after snapshot; `latte`'s come from (last sample's `usage_usec` −
+  first sample's `usage_usec`) / 1e6 over its own repeated samples, written to
+  `reports/raw/<scenario>.latte-cgroup-samples.txt`. Separately, a host-side `docker
+  stats --no-stream` loop (no container argument, so it captures every running
+  container) still polls every 1 second into
+  `reports/raw/<scenario>.docker-stats.txt`, but only for the unrelated-container
+  visibility check (is anything else on this machine eating the shared VM's CPU), not
+  for `latte`'s own number.
+- **Consequences**: `latte`'s CPU-seconds undercounts by at most one ~1-second sampling
+  interval at each end of the run -- a small, known, one-directional bias, not a
+  two-sided measurement error, and not an estimate derived from the same measurement as
   Cassandra's.
-- Separately, the unrelated-container visibility (is anything else on this machine
-  eating the shared VM's CPU) still comes from a host-side `docker stats --no-stream`
-  loop (no container argument, so it captures every running container), polled every 1
-  second and appended to `reports/raw/<scenario>.docker-stats.txt`. This loop is used
-  only for the "other containers" check now, not for `latte`'s own number.
 
 This method has a caveat worth stating plainly rather than ignoring: `docker stats`,
 `docker ps`, and the `docker compose exec`/`docker exec` cgroup reads are themselves
@@ -93,10 +119,9 @@ one long-lived container): `resident-rep1`..`resident-rep10` /
 `disk-bound-open-loop-rep1`..`disk-bound-open-loop-rep10` for open-loop.
 `scripts/analyze_cgroup_stats.py` computes mean/standard-deviation/min/max across
 repetitions directly from the committed raw files; the numbers below are its output
-(plus a per-repetition-pair ratio computation, see Result 1), not hand-computed. This
-supersedes PR #6's single-run (`n=1`) open-loop CPU/disk numbers, and PR #7's n=10
-closed-loop-only latency numbers, with a matched n=10/n=10 comparison and the
-independent `latte` CPU measurement described above.
+(plus a per-repetition-pair ratio computation, see Result 1), not hand-computed. Both
+closed-loop and open-loop have a matched n=10/n=10 comparison, with `latte`'s CPU
+measured independently of Cassandra's as described above.
 
 One run of this 40-run batch was interrupted partway through by the Docker Desktop VM
 becoming unresponsive (confirmed via a hung `rdctl shell`/SSH session, requiring a hard
@@ -174,7 +199,7 @@ stay 0 throughout, across all 40 runs), but "not throttled" and "not CPU-constra
 are different claims, and the combined number supports only the first one for
 closed-loop.
 
-**Open-loop is a different story, now also measured across 10 repetitions each: 43.4%
+**Open-loop is a different story, measured across 10 repetitions each: 43.4%
 / 52.0% combined**, roughly half of closed-loop's figures, for both scenarios. This
 difference is not a separate finding to explain -- it is the direct, by-construction
 consequence of the open-loop rate cap: arrival is fixed at 5000 req/s, deliberately well
@@ -196,9 +221,8 @@ for every `*-rep<1-10>` and `*-open-loop-rep<1-10>` scenario. Reproducible via
 ## Conclusion
 
 The primary bottleneck is real disk I/O, confirmed directly and repeatedly in both
-closed-loop and open-loop, and CPU contention is a real but secondary factor
-specifically in the closed-loop measurement, not something ruled out as cleanly as the
-first version of this document claimed:
+closed-loop and open-loop. CPU contention is a real but secondary factor specifically
+in the closed-loop measurement, and is not ruled out there:
 
 - `disk-bound` reads on the order of 7–19 GB from the block device per run across every
   mode tested; `resident` reads KB-to-sub-MB amounts in the same kind of window, every
@@ -231,7 +255,7 @@ first version of this document claimed:
 
 ## Scope and limitations of this analysis
 
-- Both the closed-loop and open-loop passes now have n=10 independent repetitions each.
+- Both the closed-loop and open-loop passes have n=10 independent repetitions each.
   10 repetitions is enough to show that p50/p90 are stable and that p99/p99.9/max are
   not, in both modes -- it is not enough to produce a tight confidence interval on any
   of them.
